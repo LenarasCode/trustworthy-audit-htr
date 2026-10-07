@@ -1,0 +1,85 @@
+[
+  {
+    "fragment_id": "crop11",
+    "flags_on_ground_truth": 4,
+    "flags_on_model_output": 15,
+    "model_output_flag_codes": [
+      "MISSING_DEPTH_INTERVAL",
+      "UNRESOLVED_TOKEN",
+      "UNRESOLVED_TOKEN",
+      "UNRESOLVED_TOKEN",
+      "UNRESOLVED_TOKEN",
+      "UNRESOLVED_TOKEN",
+      "UNRESOLVED_TOKEN",
+      "UNRESOLVED_TOKEN",
+      "UNRESOLVED_TOKEN",
+      "UNRESOLVED_TOKEN",
+      "UNRESOLVED_TOKEN",
+      "UNRESOLVED_TOKEN",
+      "UNRESOLVED_TOKEN",
+      "UNRESOLVED_TOKEN",
+      "UNRESOLVED_TOKEN"
+    ]
+  },
+  {
+    "fragment_id": "crop14",
+    "flags_on_ground_truth": 3,
+    "flags_on_model_output": 6,
+    "model_output_flag_codes": [
+      "MISSING_DEPTH_INTERVAL",
+      "UNRESOLVED_TOKEN",
+      "UNRESOLVED_TOKEN",
+      "UNRESOLVED_TOKEN",
+      "UNRESOLVED_TOKEN",
+      "UNRESOLVED_TOKEN"
+    ]
+  },
+  {
+    "fragment_id": "crop18",
+    "flags_on_ground_truth": 3,
+    "flags_on_model_output": 9,
+    "model_output_flag_codes": [
+      "MISSING_DEPTH_INTERVAL",
+      "UNRESOLVED_TOKEN",
+      "UNRESOLVED_TOKEN",
+      "UNRESOLVED_TOKEN",
+      "UNRESOLVED_TOKEN",
+      "UNRESOLVED_TOKEN",
+      "UNRESOLVED_TOKEN",
+      "UNRESOLVED_TOKEN",
+      "UNRESOLVED_TOKEN"
+    ]
+  },
+  {
+    "fragment_id": "crop21",
+    "flags_on_ground_truth": 5,
+    "flags_on_model_output": 11,
+    "model_output_flag_codes": [
+      "MISSING_DEPTH_INTERVAL",
+      "UNRESOLVED_TOKEN",
+      "UNRESOLVED_TOKEN",
+      "UNRESOLVED_TOKEN",
+      "UNRESOLVED_TOKEN",
+      "UNRESOLVED_TOKEN",
+      "UNRESOLVED_TOKEN",
+      "UNRESOLVED_TOKEN",
+      "UNRESOLVED_TOKEN",
+      "UNRESOLVED_TOKEN",
+      "UNRESOLVED_TOKEN"
+    ]
+  },
+  {
+    "fragment_id": "crop28",
+    "flags_on_ground_truth": 4,
+    "flags_on_model_output": 7,
+    "model_output_flag_codes": [
+      "MISSING_DEPTH_INTERVAL",
+      "UNRESOLVED_TOKEN",
+      "UNRESOLVED_TOKEN",
+      "UNRESOLVED_TOKEN",
+      "UNRESOLVED_TOKEN",
+      "UNRESOLVED_TOKEN",
+      "UNRESOLVED_TOKEN"
+    ]
+  }
+]

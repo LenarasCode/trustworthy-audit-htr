@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+*.zip
+results.json
+synthetic_preview/
+risk_flags_demo.json
+.venv/
+venv/
+practice_app/temp/

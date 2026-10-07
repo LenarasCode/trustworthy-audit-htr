@@ -1,0 +1,12 @@
+Both fonts (Marck Script, Neucha) are distributed by Google Fonts / Fontsource
+under the SIL Open Font License 1.1, which permits use, modification, and
+redistribution including for research/training-data generation.
+Sources:
+- https://fonts.google.com/specimen/Marck+Script
+- https://fonts.google.com/specimen/Neucha
+- https://www.npmjs.com/package/@fontsource/marck-script
+- https://www.npmjs.com/package/@fontsource/neucha
+These .ttf files were rebuilt from Fontsource's cyrillic+latin woff2 subsets
+(merged with fonttools) so both Cyrillic letters and digits/punctuation are
+covered in a single file -- the original per-subset files each covered only
+one or the other.

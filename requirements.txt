@@ -1,0 +1,9 @@
+transformers
+torch
+pillow
+numpy
+scipy
+python-Levenshtein
+pytesseract
+pymorphy3
+pymorphy3-dicts-ru
