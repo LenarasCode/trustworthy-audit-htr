@@ -80,3 +80,112 @@ class UnresolvedTerm:
                                        f"Unclear word '{c.original}' (closest term '{c.corrected}').",
                                        c.original, self.regulation_ref, l.line_no))
         return out
+
+
+# ---- R-05..R-10 (PB-09): data-quality rules of geological core description. Clause references are linked
+# when the regulatory documents are fixed with the supervisor (PB-10); until then regulation_ref is PENDING.
+
+SIZE_RANGE_RE = re.compile(r"от\s*(\d+(?:[.,]\d+)?)\s*(мм|см)?\s*до\s*(\d+(?:[.,]\d+)?)(?:\s*[-–]\s*\d+(?:[.,]\d+)?)?\s*(мм|см)", re.I)
+PCT_RANGE_RE = re.compile(r"(\d{1,3})\s*[-–]\s*(\d{1,3})\s*%")
+SIZE_NO_UNIT_RE = re.compile(r"размер\w*\s+(?:от\s+|до\s+)?(\d+(?:[.,]\d+)?(?:\s*[-–]\s*\d+(?:[.,]\d+)?)?)(?!\s*(?:мм|см|м\b|[-–]|\d))", re.I)
+ANGLE_RE = re.compile(r"(\d{1,3})\s*(?:[-–]\s*(\d{1,3}))?\s*°")
+_MM = {"мм": 1.0, "см": 10.0}
+
+
+@register
+class InvertedSizeRange:
+    """R-05: 'от A до B' (sizes) must have A <= B after converting both to mm; the first unit defaults to the second."""
+    id, version, severity, regulation_ref = "R-05", "1", "medium", PENDING
+
+    def check(self, lines, params):
+        out = []
+        for l in lines:
+            for m in SIZE_RANGE_RE.finditer(l.text):
+                u2 = m.group(4).lower()
+                u1 = (m.group(2) or u2).lower()
+                a, b = _f(m.group(1)) * _MM[u1], _f(m.group(3)) * _MM[u2]
+                if a > b:
+                    out.append(Finding(self.id, self.version, self.severity,
+                                       f"Size range starts above its end ({a:g} mm > {b:g} mm).", m.group(0),
+                                       self.regulation_ref, l.line_no))
+        return out
+
+
+@register
+class InvertedPercentRange:
+    """R-06: a percentage range 'a-b%' must have a <= b <= 100."""
+    id, version, severity, regulation_ref = "R-06", "1", "medium", PENDING
+
+    def check(self, lines, params):
+        out = []
+        for l in lines:
+            for m in PCT_RANGE_RE.finditer(l.text):
+                a, b = int(m.group(1)), int(m.group(2))
+                if a > b or b > 100:
+                    out.append(Finding(self.id, self.version, self.severity,
+                                       f"Percentage range {a}-{b}% is inverted or above 100%.", m.group(0),
+                                       self.regulation_ref, l.line_no))
+        return out
+
+
+@register
+class SizeWithoutUnit:
+    """R-07: a size ('размером до 10') must carry a unit (мм, см, м)."""
+    id, version, severity, regulation_ref = "R-07", "1", "low", PENDING
+
+    def check(self, lines, params):
+        out = []
+        for l in lines:
+            for m in SIZE_NO_UNIT_RE.finditer(l.text):
+                rest = l.text[m.end():]
+                if l is lines[-1] or rest.strip():  # a number at a line end may continue on the next line
+                    out.append(Finding(self.id, self.version, self.severity,
+                                       f"Size '{m.group(1)}' has no unit.", m.group(0), self.regulation_ref, l.line_no))
+        return out
+
+
+@register
+class RepeatedLine:
+    """R-08: the same non-trivial text on two consecutive lines (copy or scanning error)."""
+    id, version, severity, regulation_ref = "R-08", "1", "low", "data quality"
+
+    def check(self, lines, params):
+        out = []
+        min_len = params.get("min_len", 10)
+        for prev, cur in zip(lines, lines[1:]):
+            if len(cur.text.strip()) >= min_len and cur.text.strip().lower() == prev.text.strip().lower():
+                out.append(Finding(self.id, self.version, self.severity, "Line repeats the previous line.",
+                                   cur.text[:80], self.regulation_ref, cur.line_no))
+        return out
+
+
+@register
+class UnreadablePage:
+    """R-09: a page with fewer than min_lines lines of confident text cannot be checked automatically."""
+    id, version, severity, regulation_ref = "R-09", "1", "high", "BR-03 confidence gating"
+
+    def check(self, lines, params):
+        n = sum(1 for l in lines if len(l.text.strip()) >= 3)
+        if n < params.get("min_lines", 2):
+            return [Finding(self.id, self.version, self.severity,
+                            f"Only {n} line(s) of confident text on this page; enter or check the page by hand.",
+                            f"{n} confident lines", self.regulation_ref, None)]
+        return []
+
+
+@register
+class AngleOutOfRange:
+    """R-10: an angle to the core axis must lie in 0..90 degrees (and a range must not be inverted)."""
+    id, version, severity, regulation_ref = "R-10", "1", "high", PENDING
+
+    def check(self, lines, params):
+        out = []
+        for l in lines:
+            for m in ANGLE_RE.finditer(l.text):
+                a = int(m.group(1))
+                b = int(m.group(2)) if m.group(2) else a
+                if not (0 <= a <= 90 and 0 <= b <= 90 and a <= b):
+                    out.append(Finding(self.id, self.version, self.severity,
+                                       f"Angle {m.group(0)} is outside 0-90° or inverted.", m.group(0),
+                                       self.regulation_ref, l.line_no))
+        return out
