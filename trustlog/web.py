@@ -51,7 +51,11 @@ def create_app(cfg: Config | None = None, recognizer=None) -> Flask:
     engine = RuleEngine(cfg.rules_file)
     rec = recognizer or make_recognizer(cfg.recognizer, cfg)
     calibrator = Calibrator.load(cfg.calibration_file, rec.version)
-    runner = InlineJobRunner(sf, store, rec, engine, cfg.confidence_threshold, calibrator)
+    if cfg.job_runner == "celery":
+        from .jobs import CeleryJobRunner
+        runner = CeleryJobRunner(cfg)
+    else:
+        runner = InlineJobRunner(sf, store, rec, engine, cfg.confidence_threshold, calibrator)
     app.extensions["trustlog"] = {"sf": sf, "store": store, "runner": runner, "cfg": cfg}
 
     @app.get("/health")
@@ -111,9 +115,9 @@ def create_app(cfg: Config | None = None, recognizer=None) -> Flask:
             s.add(doc)
             s.flush()
             audit.append(s, session["user"], "document.uploaded", {"document_id": doc.id, "sha256": doc.sha256})
-            doc_id = doc.id
+            doc_id, doc_key = doc.id, doc.sha256
         fid = request.form.get("fragment_id") or Path(f.filename).stem
-        return runner.submit(doc_id, data, session["user"], fid)
+        return runner.submit(doc_id, doc_key, session["user"], fid)
 
     @app.post("/documents")
     @roles("clerk", "admin")

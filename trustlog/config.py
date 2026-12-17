@@ -27,6 +27,9 @@ class Config:
         "TRUSTLOG_RULES_FILE", str(Path(__file__).parent / "rules" / "rules.yaml"))))
     calibration_file: Path = field(default_factory=lambda: Path(os.environ.get(
         "TRUSTLOG_CALIBRATION_FILE", str(REPO_ROOT / "results" / "calibration.json"))))
+    # inline (in the request) | celery (Redis broker, separate worker process)
+    job_runner: str = field(default_factory=lambda: os.environ.get("TRUSTLOG_JOB_RUNNER", "inline"))
+    broker_url: str = field(default_factory=lambda: os.environ.get("TRUSTLOG_BROKER_URL", "redis://localhost:6379/0"))
     secret_key: str = field(default_factory=lambda: os.environ.get("TRUSTLOG_SECRET_KEY", "dev-only-change-me"))
     max_upload_mb: int = 20
     allowed_extensions: tuple = (".jpg", ".jpeg", ".png", ".tif", ".tiff")
