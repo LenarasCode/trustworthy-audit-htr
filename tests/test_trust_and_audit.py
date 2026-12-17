@@ -29,21 +29,22 @@ def test_AT04_page_rule_judged_on_confident_text_only():
     assert any(g.finding.rule_id == "R-01" and g.gating == "confident" for g in gated)
 
 
-def test_AT10_audit_chain_detects_tampering(tmp_path):
-    sf = make_session_factory(f"sqlite:///{tmp_path / 'a.db'}")
+def test_AT10_audit_chain_detects_tampering(db_url):
+    sf = make_session_factory(db_url)
     with sf() as s, s.begin():
         for i in range(5):
             audit.append(s, "reviewer1", "flag.decided", {"flag_id": i, "verdict": "accepted"})
     with sf() as s:
         assert audit.verify_chain(s) == (True, None)
     with sf() as s, s.begin():  # simulate an edit by someone with database rights
-        s.execute(text("UPDATE audit_log SET payload = :p WHERE id = 3"), {"p": '{"flag_id": 2, "verdict": "rejected"}'})
+        cast = "CAST(:p AS JSON)" if s.bind.dialect.name == "postgresql" else ":p"
+        s.execute(text(f"UPDATE audit_log SET payload = {cast} WHERE id = 3"), {"p": '{"flag_id": 2, "verdict": "rejected"}'})
     with sf() as s:
         assert audit.verify_chain(s) == (False, 3)
 
 
-def test_AT10_deleting_a_record_is_detected(tmp_path):
-    sf = make_session_factory(f"sqlite:///{tmp_path / 'b.db'}")
+def test_AT10_deleting_a_record_is_detected(db_url):
+    sf = make_session_factory(db_url)
     with sf() as s, s.begin():
         for i in range(4):
             audit.append(s, "a", "x", {"i": i})

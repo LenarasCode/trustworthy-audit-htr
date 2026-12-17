@@ -1,0 +1,16 @@
+# Local stack for development and the pilot (NFR-08). PostgreSQL is the target database (PB-13).
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: trustlog
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change-me}
+      POSTGRES_DB: trustlog
+    ports: ["127.0.0.1:5432:5432"]
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U trustlog"]
+      interval: 5s
+      retries: 10
+volumes:
+  pgdata:
