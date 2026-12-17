@@ -1,0 +1,6 @@
+# Rule set configuration. Bump `version` on any change; it is stored with every page (FR-07).
+version: "2026.12-a2"
+enabled: [R-01, R-02, R-03, R-04]
+params:
+  R-02: {max_percent: 100}
+  R-04: {min_word_len: 4}

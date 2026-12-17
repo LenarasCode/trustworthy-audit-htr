@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>TrustLog</title>
+<style>
+body{font-family:system-ui,Arial,sans-serif;margin:0;color:#1d1b2e;background:#f7f5fc}
+header{background:#4a148c;color:#fff;padding:10px 20px;display:flex;justify-content:space-between;align-items:center}
+header a,header button{color:#fff;background:none;border:0;font:inherit;cursor:pointer;text-decoration:none}
+main{max-width:1100px;margin:20px auto;padding:0 16px}
+table{border-collapse:collapse;width:100%;background:#fff}
+th,td{border:1px solid #d1c4e9;padding:6px 8px;text-align:left;vertical-align:top}
+th{background:#ede7f6}
+.sev-high{color:#b71c1c;font-weight:bold}.sev-medium{color:#e65100}.sev-low{color:#555}
+.uncertain{background:#fff8e1}.flash{background:#ffebee;padding:8px;margin-bottom:10px}
+img.line{max-width:520px;border:1px solid #ccc;display:block}
+button.btn{background:#5e35b1;color:#fff;border:0;padding:4px 10px;border-radius:4px;cursor:pointer}
+</style></head><body>
+<header><strong>TrustLog</strong>
+{% if session.user %}<span>{{ session.user }} ({{ session.role }})
+<form method="post" action="{{ url_for('logout') }}" style="display:inline"><button>Log out</button></form></span>{% endif %}
+</header><main>
+{% for m in get_flashed_messages() %}<div class="flash">{{ m }}</div>{% endfor %}
+{% block body %}{% endblock %}</main></body></html>

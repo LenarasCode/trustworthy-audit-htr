@@ -1,0 +1,28 @@
+{% extends "base.html" %}{% block body %}
+<p><a href="{{ url_for('documents') }}">&larr; Documents</a></p>
+<h2>{{ doc.filename }} <small>({{ doc.status }})</small></h2>
+<p>SHA-256: <code>{{ doc.sha256 }}</code></p>
+{% if doc.error %}<div class="flash">{{ doc.error }}</div>{% endif %}
+{% for p in doc.pages %}
+<p>Model: <code>{{ p.model_version }}</code> &middot; Rules: <code>{{ p.rules_version }}</code></p>
+<h3>Flags ({{ p.flags|length }})</h3>
+<table><tr><th>Rule</th><th>Severity</th><th>Line image and text</th><th>Finding and evidence</th><th>Status</th></tr>
+{% for f in p.flags %}{% set l = lines.get(f.line_id) %}
+<tr class="{{ 'uncertain' if f.gating == 'uncertain' }}">
+<td>{{ f.rule_id }} v{{ f.rule_version }}<br><small>{{ f.gating }}</small></td>
+<td class="sev-{{ f.severity }}">{{ f.severity }}</td>
+<td>{% if l %}<img class="line" src="{{ url_for('line_image', line_id=l.id) }}" alt="line {{ l.line_no }}">
+<div>#{{ l.line_no }} &laquo;{{ l.text }}&raquo; (conf {{ '%.2f'|format(l.confidence) }})</div>{% else %}<em>page-level</em>{% endif %}</td>
+<td>{{ f.message }}<br><small>Evidence: &laquo;{{ f.evidence }}&raquo;<br>Source: {{ f.regulation_ref }}</small></td>
+<td>{{ f.status }}{% if can_decide and f.status == 'open' %}
+<form method="post" action="{{ url_for('decide', flag_id=f.id) }}">
+<input name="comment" placeholder="comment"><br>
+<button class="btn" name="verdict" value="accepted">Accept</button>
+<button class="btn" name="verdict" value="rejected">Reject</button></form>{% endif %}</td></tr>
+{% endfor %}</table>
+<h3>Recognized lines</h3>
+<table><tr><th>#</th><th>Image</th><th>Text</th><th>Confidence</th></tr>
+{% for l in p.lines %}<tr class="{{ 'uncertain' if l.escalated }}"><td>{{ l.line_no }}</td>
+<td><img class="line" src="{{ url_for('line_image', line_id=l.id) }}" alt=""></td><td>{{ l.text }}</td>
+<td>{{ '%.2f'|format(l.confidence) }}{% if l.escalated %} &rarr; human{% endif %}</td></tr>{% endfor %}</table>
+{% endfor %}{% endblock %}

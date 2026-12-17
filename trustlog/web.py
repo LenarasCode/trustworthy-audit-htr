@@ -1,0 +1,195 @@
+"""Web Review Panel + Core API (thin slice, Flask).
+
+Access control is deny-by-default (NFR-04, AD-05): every route must be wrapped in @roles(...) or listed
+in PUBLIC_ENDPOINTS; tests/test_web.py fails if a route has neither.
+"""
+import functools
+from pathlib import Path
+
+from flask import (Flask, abort, flash, jsonify, redirect, render_template, request, session, url_for,
+                   Response)
+from sqlalchemy import select
+from werkzeug.security import check_password_hash, generate_password_hash
+
+from . import audit
+from .config import Config
+from .db import Decision, Document, Flag, Line, User, make_session_factory
+from .pipeline import InlineJobRunner
+from .recognizer import make_recognizer
+from .rules import RuleEngine
+from .storage import LocalObjectStore
+
+PUBLIC_ENDPOINTS = {"static", "health", "login"}
+MAX_FAILED_LOGINS = 5
+VERDICTS = {"accepted", "rejected", "corrected"}
+
+
+def roles(*allowed):
+    def deco(fn):
+        @functools.wraps(fn)
+        def wrapper(*a, **kw):
+            if "user" not in session:
+                if request.path.startswith("/api/"):
+                    abort(401)
+                return redirect(url_for("login", next=request.path))
+            if session["role"] not in allowed:
+                abort(403)
+            return fn(*a, **kw)
+        wrapper._roles = allowed
+        return wrapper
+    return deco
+
+
+def create_app(cfg: Config | None = None, recognizer=None) -> Flask:
+    cfg = cfg or Config()
+    app = Flask(__name__, template_folder=str(Path(__file__).parent / "templates"))
+    app.config.update(SECRET_KEY=cfg.secret_key, MAX_CONTENT_LENGTH=cfg.max_upload_mb * 1024 * 1024,
+                      SESSION_COOKIE_HTTPONLY=True, SESSION_COOKIE_SAMESITE="Lax")
+    sf = make_session_factory(cfg.database_url)
+    store = LocalObjectStore(cfg.storage_dir)
+    engine = RuleEngine(cfg.rules_file)
+    rec = recognizer or make_recognizer(cfg.recognizer)
+    runner = InlineJobRunner(sf, store, rec, engine, cfg.confidence_threshold)
+    app.extensions["trustlog"] = {"sf": sf, "store": store, "runner": runner, "cfg": cfg}
+
+    @app.get("/health")
+    def health():
+        return {"status": "ok", "recognizer": rec.version, "rules": engine.version,
+                "tau": cfg.confidence_threshold}
+
+    @app.route("/login", methods=["GET", "POST"])
+    def login():
+        if request.method == "POST":
+            with sf() as s, s.begin():
+                u = s.execute(select(User).where(User.username == request.form.get("username", ""))
+                              ).scalar_one_or_none()
+                if u and u.failed_logins >= MAX_FAILED_LOGINS:
+                    flash("Account locked after too many failed attempts. Ask an administrator.")
+                    return render_template("login.html"), 423
+                if u and check_password_hash(u.password_hash, request.form.get("password", "")):
+                    u.failed_logins = 0
+                    session.clear()
+                    session.update(user=u.username, role=u.role)
+                    audit.append(s, u.username, "auth.login", {})
+                    return redirect(request.args.get("next") or url_for("documents"))
+                if u:
+                    u.failed_logins += 1
+            flash("Wrong user name or password.")
+            return render_template("login.html"), 401
+        return render_template("login.html")
+
+    @app.post("/logout")
+    @roles("clerk", "reviewer", "admin")
+    def logout():
+        session.clear()
+        return redirect(url_for("login"))
+
+    @app.get("/")
+    @roles("clerk", "reviewer", "admin")
+    def index():
+        return redirect(url_for("documents"))
+
+    @app.get("/documents")
+    @roles("clerk", "reviewer", "admin")
+    def documents():
+        with sf() as s:
+            docs = s.execute(select(Document).order_by(Document.id.desc())).scalars().all()
+            open_counts = {d.id: sum(1 for p in d.pages for f in p.flags if f.status == "open") for d in docs}
+            return render_template("documents.html", docs=docs, open_counts=open_counts)
+
+    def _upload():
+        f = request.files.get("file")
+        if not f or not f.filename:
+            abort(400, "file is required")
+        if Path(f.filename).suffix.lower() not in cfg.allowed_extensions:
+            abort(415, f"allowed types: {', '.join(cfg.allowed_extensions)}")
+        data = f.read()
+        with sf() as s, s.begin():
+            doc = Document(filename=Path(f.filename).name, sha256=store.put(data), uploaded_by=session["user"])
+            s.add(doc)
+            s.flush()
+            audit.append(s, session["user"], "document.uploaded", {"document_id": doc.id, "sha256": doc.sha256})
+            doc_id = doc.id
+        fid = request.form.get("fragment_id") or Path(f.filename).stem
+        return runner.submit(doc_id, data, session["user"], fid)
+
+    @app.post("/documents")
+    @roles("clerk", "admin")
+    def upload():
+        summary = _upload()
+        return redirect(url_for("document", doc_id=summary["document_id"]))
+
+    @app.post("/api/documents")
+    @roles("clerk", "admin")
+    def api_upload():
+        return jsonify(_upload()), 202
+
+    def _doc_json(s, doc):
+        return {"id": doc.id, "filename": doc.filename, "sha256": doc.sha256, "status": doc.status,
+                "error": doc.error,
+                "pages": [{"page_no": p.page_no, "model_version": p.model_version, "rules_version": p.rules_version,
+                           "lines": [{"id": l.id, "line_no": l.line_no, "text": l.text, "confidence": l.confidence,
+                                      "escalated": l.escalated} for l in p.lines],
+                           "flags": [{"id": f.id, "rule_id": f.rule_id, "rule_version": f.rule_version,
+                                      "severity": f.severity, "message": f.message, "evidence": f.evidence,
+                                      "regulation_ref": f.regulation_ref, "gating": f.gating, "status": f.status,
+                                      "line_id": f.line_id} for f in p.flags]} for p in doc.pages]}
+
+    @app.get("/api/documents/<int:doc_id>")
+    @roles("clerk", "reviewer", "admin")
+    def api_document(doc_id):
+        with sf() as s:
+            doc = s.get(Document, doc_id) or abort(404)
+            return jsonify(_doc_json(s, doc))
+
+    @app.get("/documents/<int:doc_id>")
+    @roles("clerk", "reviewer", "admin")
+    def document(doc_id):
+        with sf() as s:
+            doc = s.get(Document, doc_id) or abort(404)
+            data = _doc_json(s, doc)
+            lines = {l["id"]: l for p in data["pages"] for l in p["lines"]}
+            return render_template("document.html", doc=data, lines=lines, can_decide=session["role"] == "reviewer")
+
+    @app.get("/lines/<int:line_id>/image")
+    @roles("clerk", "reviewer", "admin")
+    def line_image(line_id):
+        with sf() as s:
+            line = s.get(Line, line_id) or abort(404)
+            return Response(store.get(line.crop_key), mimetype="image/png")
+
+    @app.post("/flags/<int:flag_id>/decision")
+    @roles("reviewer")
+    def decide(flag_id):
+        verdict = request.form.get("verdict") or (request.get_json(silent=True) or {}).get("verdict")
+        comment = request.form.get("comment") or (request.get_json(silent=True) or {}).get("comment", "")
+        if verdict not in VERDICTS:
+            abort(400, f"verdict must be one of {sorted(VERDICTS)}")
+        with sf() as s, s.begin():
+            flag = s.get(Flag, flag_id) or abort(404)
+            s.add(Decision(flag=flag, reviewer=session["user"], verdict=verdict, comment=comment or ""))
+            flag.status = verdict
+            audit.append(s, session["user"], "flag.decided",
+                         {"flag_id": flag_id, "rule_id": flag.rule_id, "verdict": verdict, "comment": comment or ""})
+            doc_id = flag.page.document_id
+        if request.is_json:
+            return jsonify({"flag_id": flag_id, "status": verdict})
+        return redirect(url_for("document", doc_id=doc_id))
+
+    @app.get("/api/audit/verify")
+    @roles("admin")
+    def audit_verify():
+        with sf() as s:
+            ok, broken = audit.verify_chain(s)
+            return jsonify({"intact": ok, "first_broken_id": broken})
+
+    return app
+
+
+def create_user(cfg: Config, username: str, role: str, password: str):
+    if role not in {"clerk", "reviewer", "admin"}:
+        raise ValueError("role must be clerk, reviewer or admin")
+    sf = make_session_factory(cfg.database_url)
+    with sf() as s, s.begin():
+        s.add(User(username=username, role=role, password_hash=generate_password_hash(password)))
+        audit.append(s, "cli", "user.created", {"username": username, "role": role})
