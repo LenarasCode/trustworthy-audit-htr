@@ -41,7 +41,7 @@ def main(argv=None):
             s.add(doc); s.flush()
             audit.append(s, "cli", "document.uploaded", {"document_id": doc.id, "sha256": doc.sha256})
             doc_id = doc.id
-        rec = make_recognizer(cfg.recognizer)
+        rec = make_recognizer(cfg.recognizer, cfg)
         runner = InlineJobRunner(sf, store, rec, RuleEngine(cfg.rules_file), cfg.confidence_threshold,
                                  Calibrator.load(cfg.calibration_file, rec.version))
         print(json.dumps(runner.submit(doc_id, data, "cli", args.fragment_id or Path(args.image).stem), indent=2))
