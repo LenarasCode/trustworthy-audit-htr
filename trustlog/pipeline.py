@@ -7,7 +7,9 @@ from PIL import Image
 
 from . import audit
 from .config import REPO_ROOT
+from .calibration import Calibrator
 from .db import Document, Flag, Line, Page
+from .recognizer.base import LineResult
 from .rules import RuleEngine, RuleLine
 from .storage import LocalObjectStore
 from .trust import gate_and_check
@@ -26,14 +28,17 @@ def segment(img: Image.Image, fragment_id: str | None) -> list[Image.Image]:
 
 
 def process_document(session, doc: Document, image_bytes: bytes, store: LocalObjectStore, recognizer,
-                     engine: RuleEngine, tau: float, actor: str, fragment_id: str | None = None) -> dict:
+                     engine: RuleEngine, tau: float, actor: str, fragment_id: str | None = None,
+                     calibrator: Calibrator | None = None) -> dict:
     t0 = time.perf_counter()
     doc.status = "processing"
+    calibrator = calibrator or Calibrator()
     img = Image.open(io.BytesIO(image_bytes))
     crops = segment(img, fragment_id)
-    results = recognizer.recognize(crops, {"fragment_id": fragment_id})
-    if len(results) != len(crops):
+    raw = recognizer.recognize(crops, {"fragment_id": fragment_id})
+    if len(raw) != len(crops):
         raise RuntimeError("recognizer returned a different number of lines")
+    results = [LineResult(r.text, calibrator(r.confidence)) for r in raw]
 
     page = Page(document=doc, page_no=1, model_version=recognizer.version, rules_version=engine.version)
     session.add(page)
@@ -42,7 +47,8 @@ def process_document(session, doc: Document, image_bytes: bytes, store: LocalObj
         buf = io.BytesIO()
         crop.save(buf, format="PNG")
         row = Line(page=page, line_no=i, crop_key=store.put(buf.getvalue()), text=r.text,
-                   confidence=round(float(r.confidence), 4), escalated=r.confidence < tau)
+                   confidence=round(float(r.confidence), 4), raw_confidence=round(float(raw[i].confidence), 4),
+                   escalated=r.confidence < tau)
         session.add(row)
         line_rows[i] = row
     session.flush()
@@ -58,7 +64,7 @@ def process_document(session, doc: Document, image_bytes: bytes, store: LocalObj
     doc.status = "done"
     summary = {"document_id": doc.id, "lines": len(crops), "escalated_lines": len(escalated),
                "flags": len(gated), "model_version": recognizer.version, "rules_version": engine.version,
-               "tau": tau, "seconds": round(time.perf_counter() - t0, 3)}
+               "tau": tau, "calibration": calibrator.source, "seconds": round(time.perf_counter() - t0, 3)}
     audit.append(session, actor, "document.processed", summary)
     return summary
 
@@ -67,8 +73,9 @@ class InlineJobRunner:
     """Runs the job in the request (thin slice). The Celery + Redis runner (AD-01) implements the same
     submit() signature and is backlog item PB-12; nothing else changes when it is swapped in."""
 
-    def __init__(self, session_factory, store, recognizer, engine, tau):
+    def __init__(self, session_factory, store, recognizer, engine, tau, calibrator=None):
         self.sf, self.store, self.recognizer, self.engine, self.tau = session_factory, store, recognizer, engine, tau
+        self.calibrator = calibrator or Calibrator()
 
     def submit(self, doc_id: int, image_bytes: bytes, actor: str, fragment_id: str | None = None) -> dict:
         with self.sf() as s, s.begin():
@@ -76,7 +83,7 @@ class InlineJobRunner:
             try:
                 with s.begin_nested():  # savepoint: a failure leaves no half-written page
                     return process_document(s, doc, image_bytes, self.store, self.recognizer, self.engine,
-                                            self.tau, actor, fragment_id)
+                                            self.tau, actor, fragment_id, self.calibrator)
             except Exception as e:  # recorded, not swallowed: the clerk sees status=failed
                 doc.status, doc.error = "failed", f"{type(e).__name__}: {e}"
                 audit.append(s, actor, "document.failed", {"document_id": doc_id, "error": doc.error})

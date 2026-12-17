@@ -23,6 +23,8 @@ class Config:
         "TRUSTLOG_TROCR_MODEL", "kazars24/trocr-base-handwritten-ru"))
     rules_file: Path = field(default_factory=lambda: Path(os.environ.get(
         "TRUSTLOG_RULES_FILE", str(Path(__file__).parent / "rules" / "rules.yaml"))))
+    calibration_file: Path = field(default_factory=lambda: Path(os.environ.get(
+        "TRUSTLOG_CALIBRATION_FILE", str(REPO_ROOT / "results" / "calibration.json"))))
     secret_key: str = field(default_factory=lambda: os.environ.get("TRUSTLOG_SECRET_KEY", "dev-only-change-me"))
     max_upload_mb: int = 20
     allowed_extensions: tuple = (".jpg", ".jpeg", ".png", ".tif", ".tiff")

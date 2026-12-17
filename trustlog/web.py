@@ -12,6 +12,7 @@ from sqlalchemy import select
 from werkzeug.security import check_password_hash, generate_password_hash
 
 from . import audit
+from .calibration import Calibrator
 from .config import Config
 from .db import Decision, Document, Flag, Line, User, make_session_factory
 from .pipeline import InlineJobRunner
@@ -49,13 +50,14 @@ def create_app(cfg: Config | None = None, recognizer=None) -> Flask:
     store = LocalObjectStore(cfg.storage_dir)
     engine = RuleEngine(cfg.rules_file)
     rec = recognizer or make_recognizer(cfg.recognizer)
-    runner = InlineJobRunner(sf, store, rec, engine, cfg.confidence_threshold)
+    calibrator = Calibrator.load(cfg.calibration_file, rec.version)
+    runner = InlineJobRunner(sf, store, rec, engine, cfg.confidence_threshold, calibrator)
     app.extensions["trustlog"] = {"sf": sf, "store": store, "runner": runner, "cfg": cfg}
 
     @app.get("/health")
     def health():
         return {"status": "ok", "recognizer": rec.version, "rules": engine.version,
-                "tau": cfg.confidence_threshold}
+                "tau": cfg.confidence_threshold, "calibration": calibrator.source}
 
     @app.route("/login", methods=["GET", "POST"])
     def login():
@@ -175,6 +177,33 @@ def create_app(cfg: Config | None = None, recognizer=None) -> Flask:
         if request.is_json:
             return jsonify({"flag_id": flag_id, "status": verdict})
         return redirect(url_for("document", doc_id=doc_id))
+
+    def _queue(s):
+        """Open flags, least trustworthy text first (PB-14): line confidence ascending; page-level flags
+        use the lowest confidence on their page; ties by severity (high first)."""
+        sev = {"high": 0, "medium": 1, "low": 2}
+        rows = s.execute(select(Flag).where(Flag.status == "open")).scalars().all()
+        line_conf = {l.id: l.confidence for l in s.execute(select(Line)).scalars()}
+        out = []
+        for f in rows:
+            conf = line_conf.get(f.line_id) if f.line_id else min((l.confidence for l in f.page.lines), default=0.0)
+            out.append({"flag_id": f.id, "document_id": f.page.document_id, "rule_id": f.rule_id,
+                        "severity": f.severity, "gating": f.gating, "confidence": conf, "message": f.message,
+                        "evidence": f.evidence, "line_id": f.line_id})
+        out.sort(key=lambda q: (q["confidence"], sev.get(q["severity"], 3), q["flag_id"]))
+        return out
+
+    @app.get("/api/queue")
+    @roles("reviewer", "admin")
+    def api_queue():
+        with sf() as s:
+            return jsonify(_queue(s))
+
+    @app.get("/queue")
+    @roles("reviewer", "admin")
+    def queue():
+        with sf() as s:
+            return render_template("queue.html", items=_queue(s))
 
     @app.get("/api/audit/verify")
     @roles("admin")

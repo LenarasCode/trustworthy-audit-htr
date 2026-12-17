@@ -1,0 +1,21 @@
+{
+  "a": 2.941490575270662,
+  "b": -5.6931290327875494,
+  "model": "trocr:kazars24/trocr-base-handwritten-ru",
+  "source": "results/poc_lines.csv (105 development lines, PoC-1)",
+  "usable_cer": 0.3,
+  "n_lines": 105,
+  "n_fragments": 22,
+  "usable_share": 0.09523809523809523,
+  "raw": {
+    "mean_conf": 0.728207619047619,
+    "ece": 0.6329695238095239,
+    "auroc": 0.7873684210526316
+  },
+  "calibrated_lofo_cv": {
+    "mean_conf": 0.09509300535398688,
+    "ece": 0.05256796005786861,
+    "auroc": 0.6863157894736842
+  },
+  "skipped_folds": 0
+}

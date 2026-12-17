@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% block body %}
+<h2>Review queue (least trustworthy text first)</h2>
+<table><tr><th>#</th><th>Document</th><th>Rule</th><th>Severity</th><th>Confidence</th><th>Finding</th></tr>
+{% for q in items %}<tr class="{{ 'uncertain' if q.gating == 'uncertain' }}"><td>{{ loop.index }}</td>
+<td><a href="{{ url_for('document', doc_id=q.document_id) }}">{{ q.document_id }}</a></td>
+<td>{{ q.rule_id }}</td><td class="sev-{{ q.severity }}">{{ q.severity }}</td>
+<td>{{ '%.2f'|format(q.confidence) }}</td><td>{{ q.message }}<br><small>&laquo;{{ q.evidence }}&raquo;</small></td></tr>
+{% else %}<tr><td colspan="6">Queue is empty.</td></tr>{% endfor %}</table>{% endblock %}
