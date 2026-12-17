@@ -9,6 +9,7 @@ import json
 from pathlib import Path
 
 from . import audit
+from .calibration import Calibrator
 from .config import Config
 from .db import Document, make_session_factory
 from .pipeline import InlineJobRunner
@@ -40,8 +41,9 @@ def main(argv=None):
             s.add(doc); s.flush()
             audit.append(s, "cli", "document.uploaded", {"document_id": doc.id, "sha256": doc.sha256})
             doc_id = doc.id
-        runner = InlineJobRunner(sf, store, make_recognizer(cfg.recognizer), RuleEngine(cfg.rules_file),
-                                 cfg.confidence_threshold)
+        rec = make_recognizer(cfg.recognizer)
+        runner = InlineJobRunner(sf, store, rec, RuleEngine(cfg.rules_file), cfg.confidence_threshold,
+                                 Calibrator.load(cfg.calibration_file, rec.version))
         print(json.dumps(runner.submit(doc_id, data, "cli", args.fragment_id or Path(args.image).stem), indent=2))
     elif args.cmd == "verify-audit":
         with make_session_factory(cfg.database_url)() as s:

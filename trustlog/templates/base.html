@@ -13,7 +13,7 @@ th{background:#ede7f6}
 img.line{max-width:520px;border:1px solid #ccc;display:block}
 button.btn{background:#5e35b1;color:#fff;border:0;padding:4px 10px;border-radius:4px;cursor:pointer}
 </style></head><body>
-<header><strong>TrustLog</strong>
+<header><span><strong>TrustLog</strong> {% if session.user %}&middot; <a href="{{ url_for('documents') }}">Documents</a>{% if session.role in ('reviewer','admin') %} &middot; <a href="{{ url_for('queue') }}">Review queue</a>{% endif %}{% endif %}</span>
 {% if session.user %}<span>{{ session.user }} ({{ session.role }})
 <form method="post" action="{{ url_for('logout') }}" style="display:inline"><button>Log out</button></form></span>{% endif %}
 </header><main>

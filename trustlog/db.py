@@ -59,7 +59,8 @@ class Line(Base):
     line_no: Mapped[int] = mapped_column(Integer, nullable=False)
     crop_key: Mapped[str] = mapped_column(String(64), nullable=False)  # object-store key of the line image
     text: Mapped[str] = mapped_column(Text, default="")
-    confidence: Mapped[float] = mapped_column(Float, nullable=False)
+    confidence: Mapped[float] = mapped_column(Float, nullable=False)       # calibrated (PB-14)
+    raw_confidence: Mapped[float | None] = mapped_column(Float, nullable=True)  # as returned by the model
     escalated: Mapped[bool] = mapped_column(Boolean, default=False)  # below tau -> human queue
     page: Mapped[Page] = relationship(back_populates="lines")
 
