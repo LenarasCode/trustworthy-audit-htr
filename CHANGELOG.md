@@ -1,5 +1,19 @@
 # Changelog
 
+## v0.4.0 (Assignment 4, tested and evaluated release)
+
+Changes since v0.3.0: security fixes S-01..S-04 with OWASP tests ST01-ST10 and a CI security job (#65);
+rule false positives D-02..D-04 fixed, 63 -> 31 findings on reference text (#69); Tesseract baseline and
+fragment-grouped bootstrap (#70, #73); boundary and failure tests BT-01..BT-10, fix D-06 (#72);
+experiment E-2, replay recognizer for the user pilot (AT-27), test and requirement matrices, issue log,
+security record, efficiency analysis, risk update and pilot kit in docs/a4 (#73). 63 tests.
+
+### Known limitations
+- TrOCR mean line CER 0.485 on development lines (Tesseract 0.930); no held-out set yet.
+- No confidence threshold gives precision >= 0.80; default tau = 1.0 (every line reviewed).
+- p95 30.3 s per line on a 2-vCPU CPU; speed options not yet measured (#49).
+- User pilot prepared, not run; flag precision against an expert not measured.
+
 ## v0.3.0 (Assignment 3, integrated release)
 
 Changes since v0.2.0 (thin slice of Assignment 2, the Midterm prototype):
