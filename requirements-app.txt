@@ -1,6 +1,7 @@
 # Thin slice (web panel, pipeline, rules, tests). No ML model needed: runs with the oracle/stub recognizer.
 flask>=3.0,<4
 sqlalchemy>=2.0,<3
+psycopg[binary]>=3.2,<4   # PostgreSQL driver (NFR-08)
 pillow>=10
 numpy>=1.26
 scipy>=1.11
