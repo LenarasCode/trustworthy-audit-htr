@@ -1,0 +1,13 @@
+ID,Requirement (the system shall…),Pri.,Acceptance criterion (measurable)
+FR-01,"accept a scan (JPG, PNG, TIFF; PDF later) from a clerk or administrator, store the original under its SHA-256 key and create a document record.",M,Valid upload → HTTP 202 with a document ID; other types → HTTP 415; the stored object's hash equals the document's sha256; an audit record exists.
+FR-02,segment a page into text lines and store every line image.,M,Every line row has a stored crop; on the 22 labelled fragments each fragment yields ≥ 1 line.
+FR-03,"recognize every line and store its text, a confidence in [0, 1] and the model version.",M,"100% of lines have text (possibly empty), 0 ≤ confidence ≤ 1, and the page stores model_version."
+FR-04,send every line with confidence below τ to the human review queue.,M,100% of lines with confidence < τ have a TRUST-01 review item; 0 lines with confidence ≥ τ have one.
+FR-05,"apply the enabled compliance rules and store each finding as a flag with rule ID, rule version, severity, evidence and source reference.",M,"100% of flags have non-empty rule_id, rule_version, severity, evidence and regulation_ref."
+FR-06,link each regulatory flag to the clause it is based on.,S,After PB-10: ≥ 90% of flags from regulatory rules carry a clause ID shown in the panel.
+FR-07,keep the provenance chain document → page → line → flag → decision with model and rule versions.,M,All foreign keys NOT NULL (line optional for page-level flags); the API returns the full chain for any flag.
+FR-08,"let a reviewer accept, reject or correct a flag with a comment.",M,Reviewer → HTTP 200 and flag status changes; clerk or admin → HTTP 403; the decision row stores reviewer and time.
+FR-09,"record uploads, processing, logins, user changes and decisions in an append-only, tamper-evident audit log.",M,Each listed action creates one audit record in the same transaction; editing or deleting a past record is detected by verify_chain().
+FR-10,e-mail the responsible person about high-severity confident flags without document content.,C,Mail sent within 5 min of processing; message body has no recognized text.
+FR-11,let an administrator create users with a role and change the active rule set and model version.,S,CLI or panel; every change appears in the audit log with the new version.
+FR-12,let a clerk correct recognized text; the correction is stored as a new version and the rules re-run.,S,Old text stays retrievable; new flags reference the corrected line version.

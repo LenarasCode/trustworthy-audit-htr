@@ -21,3 +21,10 @@
 - References in the PA1 report are checked by opening each DOI or URL before submission.
 - "Unknown" in the PA1 comparison matrix means the cited source did not give the evidence; it was not guessed.
 - Measured values (CER, WER, flag counts) quoted in reports are taken from `results/` and the README results table; they are prior work (before 7 December 2026).
+
+## Assignment 2 (Weeks 3-4)
+
+| Date | Key prompt | What the AI produced | Parts affected | What the student checked or changed |
+| --- | --- | --- | --- | --- |
+| 2026-12-18 | «Develop an implementation-ready design for your approved graduation project, building on the results of Assignment 1... тема та же делай все можешь пушить в гитхаб сам» (Assignment 2 brief attached) | SRS, backlog, acceptance tests, traceability, risk register, evaluation protocol, C4/UML views, ADR-01..04, standards and national requirements, plan and sprint; code of `trustlog/`, tests, CI, PoC-1 script | Assignment 2 report; `trustlog/`, `tests/`, `poc/`, `docs/adr/`, `docs/a2/`, `project-management/` | Student ran the tests and PoC-1 in Google Colab (24 passed; results committed unchanged), gave the network/compute constraints, reviewed the report |
+| 2026-12-18 | «мне нужно чтобы ты сам замерджил ... не давай инструкцию по добавлению на доску а сделай сам» | Backlog issues PB-01..PB-21 added to the board; PoC results written into the report and backlog (PB-21) | Board, report Sections 4, 7, 8 | Student reviewed the PoC numbers; at her request Claude merged pull request #2 and placed the board items in her GitHub session (built-in browser) |

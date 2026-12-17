@@ -33,3 +33,17 @@ pip install -r requirements-app.txt -r requirements-model.txt
 python poc/poc_confidence.py --threads 2
 ```
 Writes `results/poc_confidence.json` and `results/poc_lines.csv`. Metric code is unit-tested in `tests/test_poc_metrics.py`.
+
+## Result of the first run (2026-12-18, Google Colab free CPU, 2 vCPU, 2 threads)
+
+| Criterion | Result | Verdict |
+| --- | --- | --- |
+| C1 AUROC | 0.787 (95% CI 0.615-0.922) | pass, fragile |
+| C2 precision on B | no tau reaches 0.80 on A (best 0.38 on all lines) | fail |
+| C3 coverage on B | 0.0 | fail |
+| C4 p95 per line | 30.3 s (p50 25.3 s) | fail |
+
+Mean line CER 0.485; 10 of 105 lines usable; ECE 0.633 (mean confidence 0.73). Run log: `docs/a2/poc_run_log.png`.
+**Decision:** default tau = 1.0 (every line to a person, confidence only orders the queue) until a calibrated
+model meets precision >= 0.80 on the development set (PB-14); speed-up work PB-21 (int8, shorter decoding, ONNX,
+target 8-vCPU measurement), GPU worker if still too slow.
