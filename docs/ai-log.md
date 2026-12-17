@@ -28,3 +28,9 @@
 | --- | --- | --- | --- | --- |
 | 2026-12-18 | «Develop an implementation-ready design for your approved graduation project, building on the results of Assignment 1... тема та же делай все можешь пушить в гитхаб сам» (Assignment 2 brief attached) | SRS, backlog, acceptance tests, traceability, risk register, evaluation protocol, C4/UML views, ADR-01..04, standards and national requirements, plan and sprint; code of `trustlog/`, tests, CI, PoC-1 script | Assignment 2 report; `trustlog/`, `tests/`, `poc/`, `docs/adr/`, `docs/a2/`, `project-management/` | Student ran the tests and PoC-1 in Google Colab (24 passed; results committed unchanged), gave the network/compute constraints, reviewed the report |
 | 2026-12-18 | «мне нужно чтобы ты сам замерджил ... не давай инструкцию по добавлению на доску а сделай сам» | Backlog issues PB-01..PB-21 added to the board; PoC results written into the report and backlog (PB-21) | Board, report Sections 4, 7, 8 | Student reviewed the PoC numbers; at her request Claude merged pull request #50 and placed the board items in her GitHub session (built-in browser) |
+
+## Assignment 3 (integrated release)
+
+| Date | Key prompt | What the AI produced | Parts affected | What the student checked or changed |
+| --- | --- | --- | --- | --- |
+| 2026-12-18 | «ссылку дай на гитхаб ... и сделай вот эти асики тоже тема та же» (Assignments 3 and 4 attached) | PB-13, PB-14, PB-21, PB-09, PB-12, PB-18 code and tests; CI stages; structured review of #57 and its fixes; release notes | `trustlog/`, `tests/`, `poc/`, `.github/`, Docker files, `docs/a3/` | Student set the constraints (push from her account, no fabricated data), reviews the report and the release |

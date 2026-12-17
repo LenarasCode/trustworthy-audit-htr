@@ -48,27 +48,61 @@ evaluation protocol, not finished results. The recognition quality is improved b
 - В части фрагментов эталонные транскрипции не совпадают с картинками или покрывают текст не полностью (см. `dataset/DATA_NOTES.md`). Это завышает ошибки и исправляется.
 - Главный вывод: подача модели по одной строке резко улучшает распознавание, но качество остаётся недостаточным для промышленного использования.
 
-## Assignment 2 (course work, December 2026): thin slice, PoC, design
+## TrustLog platform (course work): how to run
 
-| What | Where |
-| --- | --- |
-| Thin end-to-end workflow WF-1 (upload, lines, recognition, confidence gating, rules, review, audit) | `trustlog/` |
-| Automated tests AT-01..AT-12 + PoC metric tests | `tests/` (`python -m pytest -q`) |
-| CI | `.github/workflows/ci.yml` |
-| PoC-1 (confidence gating, CPU latency): protocol, script, results | `poc/README.md`, `poc/poc_confidence.py`, `results/poc_*.{json,csv}` |
-| ADRs | `docs/adr/ADR-01..04.md` |
-| Evaluation protocol | `docs/a2/evaluation_protocol.md` |
-| Backlog, acceptance tests, traceability, risk register | `project-management/*.csv` |
-| Task board | https://github.com/users/LenarasCode/projects/1 |
+Current release: **v0.3.0** (see `CHANGELOG.md`). Task board: https://github.com/users/LenarasCode/projects/1
 
-Run the web panel (no ML model needed, uses the oracle recognizer):
+### Option A: everything in Docker (PostgreSQL, Redis, web panel, worker)
+Requirements: Docker with Compose v2.
+```
+cp .env.example .env            # then change every value in .env
+docker compose up -d --build --wait
+docker compose exec web python -m trustlog add-user clerk1 clerk <password>
+docker compose exec web python -m trustlog add-user rev1 reviewer <password>
+# open http://127.0.0.1:8000 ; upload dataset/images/crop12.jpg as clerk1, review as rev1 (Review queue)
+docker compose exec web python -m trustlog verify-audit
+docker compose down             # add -v to delete the data
+```
+
+### Option B: Python only (SQLite, no queue), for development and the tests
+Requirements: Python 3.11+.
 ```
 pip install -r requirements-app.txt
+python -m pytest -q                         # 38 tests (1 needs a Redis broker, skipped otherwise)
 python -m trustlog add-user clerk1 clerk <password>
-python -m trustlog add-user rev1 reviewer <password>
-python -m trustlog serve          # http://127.0.0.1:5000
+python -m trustlog serve                    # http://127.0.0.1:5000
+python -m trustlog process dataset/images/crop12.jpg && python -m trustlog verify-audit
 ```
-With the real model: `pip install -r requirements-model.txt`, then `TRUSTLOG_RECOGNIZER=trocr python -m trustlog serve`.
+
+### Configuration (environment variables)
+| Variable | Default | Meaning |
+| --- | --- | --- |
+| TRUSTLOG_DATABASE_URL | sqlite:///var/trustlog.db | SQLAlchemy URL (PostgreSQL: `postgresql+psycopg://...`) |
+| TRUSTLOG_JOB_RUNNER | inline | `inline` or `celery` |
+| TRUSTLOG_BROKER_URL | redis://localhost:6379/0 | Celery broker |
+| TRUSTLOG_RECOGNIZER | oracle | `oracle` (reference text, demo), `stub`, `trocr` (needs requirements-model.txt) |
+| TRUSTLOG_CONFIDENCE_THRESHOLD | 1.0 | tau; 1.0 sends every line to a person (PoC-1) |
+| TRUSTLOG_CALIBRATION_FILE | results/calibration.json | Platt parameters (model-specific) |
+| TRUSTLOG_TROCR_INT8 / TRUSTLOG_TROCR_MAX_NEW_TOKENS | 0 / 40 | CPU speed options |
+| TRUSTLOG_SECRET_KEY | dev value | session key; set it in production |
+
+### Tests against PostgreSQL and Redis
+`TRUSTLOG_TEST_DATABASE_URL=postgresql+psycopg://user:pw@host/db TRUSTLOG_TEST_BROKER_URL=redis://host:6379/0 python -m pytest -q`
+
+### CI
+`.github/workflows/ci.yml` on every push to main, every pull request and every `v*` tag:
+lint (ruff incl. security rules) → tests on SQLite and on PostgreSQL + Redis (JUnit artifacts) →
+workflow smoke test and Docker stack test (build, start, upload through the API, worker, audit check).
+
+### Course documents in the repository
+| What | Where |
+| --- | --- |
+| PoC-1 protocol, script, results | `poc/README.md`, `poc/poc_confidence.py`, `results/poc_*` |
+| Calibration, rule run on reference text, speed benchmark | `poc/calibrate.py`, `poc/rules_on_reference.py`, `poc/bench_speed.py`, `results/` |
+| ADRs, evaluation protocol | `docs/adr/`, `docs/a2/evaluation_protocol.md` |
+| Code review | `docs/a3/code_review.md` |
+| Backlog, tests, traceability, risks | `project-management/*.csv` |
+| AI use log | `docs/ai-log.md` |
 
 ## Структура репозитория
 
