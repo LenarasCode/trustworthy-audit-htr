@@ -42,6 +42,12 @@ services:
     image: trustlog:local
     command: ["python", "-m", "trustlog", "worker"]
     environment: *appenv
+    # the image's HTTP healthcheck is for the web process; the worker answers a Celery ping instead
+    healthcheck:
+      test: ["CMD", "python", "-c", "import sys; from trustlog.config import Config; from trustlog.jobs import configure; sys.exit(0 if configure(Config()).control.ping(timeout=5) else 1)"]
+      interval: 15s
+      timeout: 10s
+      retries: 5
     volumes: [objects:/data]
     depends_on:
       postgres: {condition: service_healthy}
