@@ -1,0 +1,21 @@
+ID,Requirement,Scenario,Input / conditions,Expected result,Status
+AT-01,"FR-01, FR-02",Clerk uploads a real fragment,"crop21.jpg, oracle recognizer",202; ≥ 5 lines; sha256 of 64 hex chars; line image served as PNG,"auto, pass"
+AT-02,"FR-03, FR-07",Recognition results are stored with versions,same upload,0 ≤ confidence ≤ 1 for all lines; model_version and rules_version set,"auto, pass"
+AT-03,FR-01,Wrong file type,notes.txt,"HTTP 415, no document","auto, pass"
+AT-04,"FR-04, BR-03",Low-confidence lines reach the queue,"crop12.jpg (11 of 16 lines without reference → confidence 0.05), τ = 0.5","set of lines < τ equals set of TRUST-01 items, non-empty","auto, pass"
+AT-05,FR-05,Rock type present / missing,text with and without a rock term,no flag / one R-01 flag with evidence,"auto, pass"
+AT-06,FR-05,Percentage and interval checks,"“150%”, “271.9-271.7”",R-02 high on line 1; R-03 high,"auto, pass"
+AT-07,FR-05,Unclear word,random letters,R-04 low,"auto, pass"
+AT-08,"FR-05, BR-05",Every finding is complete; unknown rule rejected,rules.yaml with R-99,all fields set; ValueError,"auto, pass"
+AT-09,"FR-08, BR-01",Only a reviewer decides,clerk then reviewer post a verdict,403 for clerk; 200 and status change for reviewer,"auto, pass"
+AT-10,"FR-09, NFR-05",Tampering is detected,UPDATE or DELETE of a past audit row,"verify_chain() = (False, id of first broken row)","auto, pass"
+AT-11,NFR-04,No unprotected route,walk Flask URL map; anonymous API call,every route public-listed or role-guarded; 401,"auto, pass"
+AT-12,"NFR-04, SP-02",Lockout,"5 wrong passwords, then the right one","401 ×5, then 423","auto, pass"
+AT-13,NFR-01,Upload acknowledgement under load,"20 parallel uploads, Celery runner",p95 ≤ 1 s,planned W6
+AT-14,"NFR-01, NFR-02",Page processing time on CPU,"25-line pages, 8 vCPU",p95 ≤ 60 s; ≥ 400 pages/shift with 2 workers,PoC-1 partial; W7
+AT-15,NFR-03,Review page under load,"20 reviewers, Locust",p95 ≤ 2 s,planned W7
+AT-16,NFR-04,Security scan,OWASP ZAP baseline on staging,0 high findings,planned W7
+AT-17,NFR-07,Trust metrics on held-out set,"frozen held-out, expert labels","precision ≥ 0.80, recall ≥ 0.60, ECE ≤ 0.15",planned W7
+AT-18,NFR-10,Recognition accuracy,"frozen held-out lines, both baselines",CER ≤ 0.35; CI of difference excludes 0,planned W7
+AT-19,NFR-08,Reproducibility,fresh clone on a clean machine,"one command → tests green, results regenerated",CI partial; W6
+AT-20,FR-06,Evidence coverage,processed pages with regulatory flags,≥ 90% flags carry a clause ID,planned W6

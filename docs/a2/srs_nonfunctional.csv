@@ -1,0 +1,11 @@
+ID,Quality attribute,Requirement and measure,Source
+NFR-01,Performance: time behaviour,"Upload acknowledged ≤ 1 s (p95, 20 users); one 25-line page processed ≤ 60 s (p95) on an 8-vCPU CPU server.","AD-01, AD-02"
+NFR-02,Performance: capacity,≥ 400 pages per 8-hour shift with 2 workers.,AD-02
+NFR-03,Performance: time behaviour,Review page opens ≤ 2 s (p95) for 20 concurrent reviewers.,AD-03
+NFR-04,Security: access control,100% of non-public routes require a session and an allowed role; lockout after 5 failed logins; 0 high findings in an OWASP ZAP baseline scan.,AD-05
+NFR-05,Security: accountability,100% of decisions and configuration changes audited; tampering detected ≤ 24 h.,AD-06
+NFR-06,Reliability: availability,99.5% of working hours per month; 0 uploaded pages lost when a worker fails.,AD-07
+NFR-07,Functional suitability: correctness,"Flags shown: precision ≥ 0.80, recall ≥ 0.60 against expert labels; ECE ≤ 0.15.","AD-09, S3–S5"
+NFR-08,Portability and reproducibility,One documented command reproduces tests and evaluation from a fresh clone; CI green; same schema on SQLite and PostgreSQL.,S7
+NFR-09,Maintainability: modifiability,A new rule takes ≤ 1 working day and changes only the rules package; rules package test coverage ≥ 80%.,AD-10
+NFR-10,Functional suitability: accuracy,Held-out line CER ≤ 0.35 and below both baselines (95% bootstrap interval of the difference excludes 0).,S1

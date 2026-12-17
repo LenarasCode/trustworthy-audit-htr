@@ -48,6 +48,28 @@ evaluation protocol, not finished results. The recognition quality is improved b
 - В части фрагментов эталонные транскрипции не совпадают с картинками или покрывают текст не полностью (см. `dataset/DATA_NOTES.md`). Это завышает ошибки и исправляется.
 - Главный вывод: подача модели по одной строке резко улучшает распознавание, но качество остаётся недостаточным для промышленного использования.
 
+## Assignment 2 (course work, December 2026): thin slice, PoC, design
+
+| What | Where |
+| --- | --- |
+| Thin end-to-end workflow WF-1 (upload, lines, recognition, confidence gating, rules, review, audit) | `trustlog/` |
+| Automated tests AT-01..AT-12 + PoC metric tests | `tests/` (`python -m pytest -q`) |
+| CI | `.github/workflows/ci.yml` |
+| PoC-1 (confidence gating, CPU latency): protocol, script, results | `poc/README.md`, `poc/poc_confidence.py`, `results/poc_*.{json,csv}` |
+| ADRs | `docs/adr/ADR-01..04.md` |
+| Evaluation protocol | `docs/a2/evaluation_protocol.md` |
+| Backlog, acceptance tests, traceability, risk register | `project-management/*.csv` |
+| Task board | https://github.com/users/LenarasCode/projects/1 |
+
+Run the web panel (no ML model needed, uses the oracle recognizer):
+```
+pip install -r requirements-app.txt
+python -m trustlog add-user clerk1 clerk <password>
+python -m trustlog add-user rev1 reviewer <password>
+python -m trustlog serve          # http://127.0.0.1:5000
+```
+With the real model: `pip install -r requirements-model.txt`, then `TRUSTLOG_RECOGNIZER=trocr python -m trustlog serve`.
+
 ## Структура репозитория
 
 ```

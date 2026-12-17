@@ -1,0 +1,22 @@
+ID,Item,Req.,Pri.,Acceptance criteria,Est. h,Depends on,Week / status
+PB-01,"Upload, SHA-256 storage, document record","FR-01, SP-04",M,"AT-01, AT-03 pass",3,–,W4 done
+PB-02,Line segmentation in the pipeline,FR-02,M,AT-01 pass,1,PB-01,W4 done
+PB-03,Recognizer port; TrOCR adapter with confidence,FR-03,M,AT-02 pass; PoC-1 runs,4,PB-02,W4 done
+PB-04,"Confidence gating, TRUST-01 queue","FR-04, BR-03",M,AT-04 pass,2,PB-03,W4 done
+PB-05,"Rule engine, R-01…R-04, rules.yaml","FR-05, BR-02, BR-05",M,AT-05…AT-08 pass,3,–,W4 done
+PB-06,Review panel and decisions,"FR-08, BR-01, BR-04",M,AT-09 pass,3,PB-05,W4 done
+PB-07,Hash-chained audit log,"FR-09, NFR-05",M,AT-10 pass,2,–,W4 done
+PB-08,"Deny-by-default RBAC, lockout","NFR-04, SP-02",M,"AT-11, AT-12 pass",1,–,W4 done
+PB-13,PostgreSQL via docker-compose,NFR-08,M,Full test suite green on PostgreSQL,4,–,W5
+PB-14,"Calibrate confidence, fix τ on dev set","FR-04, NFR-07",M,ECE ≤ 0.15 on dev; τ in config with commit,5,PoC-1,W5
+PB-21,"Inference speed-up: int8 quantization, shorter decoding, ONNX; measure on 8 vCPU (added after PoC-1)","NFR-01, NFR-02",M,"p95 per line ≤ 2.4 s on the target CPU, or a documented GPU requirement",5,PoC-1,W5
+PB-11,"Held-out set: corrected refs, 2nd annotator, frozen manifest","NFR-10, S1",M,≥ 100 held-out lines; agreement CER ≤ 0.05; SHA-256 manifest committed,14,data owner,"W5, W7"
+PB-09,Regulatory documents and rules R-05…R-10,"FR-05, FR-06",M,"6 more rules, each with clause and tests",12,supervisor,W5–W6
+PB-12,Celery + Redis job runner adapter,"NFR-01, NFR-06",S,Upload ack ≤ 1 s with page in progress (AT-13),5,PB-13,W6
+PB-17,Clerk text correction with versions,"FR-12, BR-06",S,Correction kept as new version; rules re-run,4,PB-06,W9
+PB-10,Clause import and BM25 evidence lookup,FR-06,S,≥ 90% of regulatory flags carry a clause (AT-20),8,PB-09,W7
+PB-18,"Docker image, compose file, release v0.1","NFR-08, S7",M,Fresh clone → one command → tests green (AT-19),6,PB-13,W6
+PB-16,"Evaluation script: CER/WER vs baselines, bootstrap CI, trust metrics","NFR-07, NFR-10",M,"Produces S1–S6 table from frozen data (AT-17, AT-18)",10,PB-11,W8
+PB-19,"Security tests: ZAP baseline, dependency audit",NFR-04,S,0 high findings (AT-16),4,PB-18,W9
+PB-15,E-mail notifier,FR-10,C,Mail without content within 5 min,3,PB-12,reserve
+PB-20,Audit report export (CSV),FR-09,C,Export matches audit_log; chain verified,4,PB-07,reserve

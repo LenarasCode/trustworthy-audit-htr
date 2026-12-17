@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% block body %}
+{% if session.role in ('clerk','admin') %}
+<h2>Upload a scan</h2>
+<form method="post" action="{{ url_for('upload') }}" enctype="multipart/form-data">
+<input type="file" name="file" accept=".jpg,.jpeg,.png,.tif,.tiff" required>
+<input name="fragment_id" placeholder="fragment id (optional)">
+<button class="btn">Upload and process</button></form>{% endif %}
+<h2>Documents</h2>
+<table><tr><th>ID</th><th>File</th><th>Status</th><th>Open flags</th><th>Uploaded by</th></tr>
+{% for d in docs %}<tr><td>{{ d.id }}</td><td><a href="{{ url_for('document', doc_id=d.id) }}">{{ d.filename }}</a></td>
+<td>{{ d.status }}</td><td>{{ open_counts[d.id] }}</td><td>{{ d.uploaded_by }}</td></tr>
+{% else %}<tr><td colspan="5">No documents yet.</td></tr>{% endfor %}</table>{% endblock %}

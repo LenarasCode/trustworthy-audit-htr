@@ -1,0 +1,36 @@
+{
+  "question": "Does TrOCR per-line confidence separate usable lines (CER<=0.30) from unusable ones, and is CPU latency acceptable?",
+  "model": "kazars24/trocr-base-handwritten-ru",
+  "threads": 2,
+  "batch": 8,
+  "machine": {
+    "python": "3.13.18",
+    "processor": "x86_64",
+    "torch": "2.14.1+cpu"
+  },
+  "n_lines": 105,
+  "n_fragments": 22,
+  "mean_line_cer": 0.48454652047502184,
+  "usable_share": 0.09523809523809523,
+  "auroc": 0.7873684210526316,
+  "auroc_95ci": [
+    0.6151685393258427,
+    0.9224598930481284
+  ],
+  "ece_usable_vs_conf": 0.6329695372354417,
+  "tau_selected_on_split_A": null,
+  "precision_on_split_B": NaN,
+  "coverage_on_split_B": 0.0,
+  "latency_per_line_s": {
+    "p50": 25.26249154587498,
+    "p95": 30.290823211250014
+  },
+  "estimated_25_line_page_s": 631.5622886468745,
+  "model_load_s": 26.59621579200001,
+  "criteria": {
+    "auroc>=0.75": true,
+    "precision_B>=0.80": false,
+    "coverage_B>=0.20": false,
+    "p95_line_latency<=2.4s": false
+  }
+}
