@@ -26,6 +26,7 @@ def main(argv=None):
     pr = sub.add_parser("process"); pr.add_argument("image"); pr.add_argument("--fragment-id")
     sub.add_parser("verify-audit")
     sv = sub.add_parser("serve"); sv.add_argument("--port", type=int, default=5000)
+    sub.add_parser("worker")
     args = p.parse_args(argv)
     cfg = Config()
 
@@ -44,12 +45,15 @@ def main(argv=None):
         rec = make_recognizer(cfg.recognizer, cfg)
         runner = InlineJobRunner(sf, store, rec, RuleEngine(cfg.rules_file), cfg.confidence_threshold,
                                  Calibrator.load(cfg.calibration_file, rec.version))
-        print(json.dumps(runner.submit(doc_id, data, "cli", args.fragment_id or Path(args.image).stem), indent=2))
+        print(json.dumps(runner.submit(doc_id, store.put(data), "cli", args.fragment_id or Path(args.image).stem), indent=2))
     elif args.cmd == "verify-audit":
         with make_session_factory(cfg.database_url)() as s:
             ok, bad = audit.verify_chain(s)
         print("audit chain intact" if ok else f"audit chain BROKEN at record {bad}")
         raise SystemExit(0 if ok else 1)
+    elif args.cmd == "worker":
+        from .jobs import configure
+        configure(cfg).worker_main(["worker", "--loglevel=INFO", "--concurrency=1", "--pool=solo"])
     elif args.cmd == "serve":
         create_app(cfg).run(host="127.0.0.1", port=args.port)
 

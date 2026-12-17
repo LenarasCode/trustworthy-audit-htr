@@ -70,14 +70,15 @@ def process_document(session, doc: Document, image_bytes: bytes, store: LocalObj
 
 
 class InlineJobRunner:
-    """Runs the job in the request (thin slice). The Celery + Redis runner (AD-01) implements the same
-    submit() signature and is backlog item PB-12; nothing else changes when it is swapped in."""
+    """Runs the job in the request. trustlog.jobs.CeleryJobRunner has the same submit(doc_id, key, actor,
+    fragment_id); both read the scan from the object store by its SHA-256 key."""
 
     def __init__(self, session_factory, store, recognizer, engine, tau, calibrator=None):
         self.sf, self.store, self.recognizer, self.engine, self.tau = session_factory, store, recognizer, engine, tau
         self.calibrator = calibrator or Calibrator()
 
-    def submit(self, doc_id: int, image_bytes: bytes, actor: str, fragment_id: str | None = None) -> dict:
+    def submit(self, doc_id: int, key: str, actor: str, fragment_id: str | None = None) -> dict:
+        image_bytes = self.store.get(key)
         with self.sf() as s, s.begin():
             doc = s.get(Document, doc_id)
             try:
