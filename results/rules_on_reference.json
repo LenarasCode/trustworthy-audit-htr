@@ -1,12 +1,11 @@
 {
-  "rules_version": "2027.01-a3",
+  "rules_version": "2027.01-a4",
   "n_fragments": 22,
   "n_lines": 105,
-  "findings_total": 63,
+  "findings_total": 31,
   "findings_per_rule": {
-    "R-01": 14,
-    "R-04": 47,
-    "R-07": 1,
+    "R-01": 11,
+    "R-04": 19,
     "R-09": 1
   },
   "findings": [
@@ -17,64 +16,16 @@
       "evidence": "серые средне-мелковкрапленные порфировые. Вкрапленники представ лены плагиоклазом, темноцветны ми минералами, которые за"
     },
     {
-      "fragment": "crop04",
-      "line": 0,
-      "rule": "R-04",
-      "evidence": "мелковкрапленные"
-    },
-    {
-      "fragment": "crop04",
-      "line": 4,
-      "rule": "R-04",
-      "evidence": "щены"
-    },
-    {
-      "fragment": "crop05a",
-      "line": 2,
-      "rule": "R-04",
-      "evidence": "мелковкрапленные"
-    },
-    {
-      "fragment": "crop05a",
-      "line": 3,
-      "rule": "R-04",
-      "evidence": "далекаменные"
-    },
-    {
       "fragment": "crop05a",
       "line": 6,
       "rule": "R-04",
       "evidence": "хлоритизи"
     },
     {
-      "fragment": "crop05a",
-      "line": 4,
-      "rule": "R-07",
-      "evidence": "размером от 3-5"
-    },
-    {
-      "fragment": "crop05c",
-      "line": 1,
-      "rule": "R-04",
-      "evidence": "мелковкрапленные"
-    },
-    {
-      "fragment": "crop06",
-      "line": null,
-      "rule": "R-01",
-      "evidence": "Метасоматиты зеленовато бурые интенсивно хлорити зированы с кварц-хлоритовы ми включениями размером"
-    },
-    {
       "fragment": "crop06",
       "line": 1,
       "rule": "R-04",
       "evidence": "Метасоматиты"
-    },
-    {
-      "fragment": "crop06",
-      "line": 3,
-      "rule": "R-04",
-      "evidence": "зированы"
     },
     {
       "fragment": "crop07",
@@ -84,51 +35,15 @@
     },
     {
       "fragment": "crop07",
-      "line": 0,
-      "rule": "R-04",
-      "evidence": "мелковкрапленные"
-    },
-    {
-      "fragment": "crop07",
       "line": 2,
       "rule": "R-04",
       "evidence": "вополнена"
-    },
-    {
-      "fragment": "crop08",
-      "line": 2,
-      "rule": "R-04",
-      "evidence": "вато"
-    },
-    {
-      "fragment": "crop08",
-      "line": 2,
-      "rule": "R-04",
-      "evidence": "мелковкрапленные"
-    },
-    {
-      "fragment": "crop08",
-      "line": 4,
-      "rule": "R-04",
-      "evidence": "гидроокислами"
     },
     {
       "fragment": "crop09",
       "line": null,
       "rule": "R-01",
       "evidence": "средне-мелковкрапленные, порфировые. Вкрапленники представлены плагиок лазом и темноцветными минералами Порода гематитиз"
-    },
-    {
-      "fragment": "crop09",
-      "line": 1,
-      "rule": "R-04",
-      "evidence": "мелковкрапленные"
-    },
-    {
-      "fragment": "crop09",
-      "line": 2,
-      "rule": "R-04",
-      "evidence": "плагиок"
     },
     {
       "fragment": "crop09",
@@ -150,12 +65,6 @@
     },
     {
       "fragment": "crop11",
-      "line": 3,
-      "rule": "R-04",
-      "evidence": "ритизированные"
-    },
-    {
-      "fragment": "crop11",
       "line": 4,
       "rule": "R-04",
       "evidence": "окатанной"
@@ -173,12 +82,6 @@
       "evidence": "вулка"
     },
     {
-      "fragment": "crop12",
-      "line": 5,
-      "rule": "R-04",
-      "evidence": "мелковкрап"
-    },
-    {
       "fragment": "crop13",
       "line": null,
       "rule": "R-01",
@@ -189,24 +92,6 @@
       "line": 0,
       "rule": "R-04",
       "evidence": "ватым"
-    },
-    {
-      "fragment": "crop13",
-      "line": 0,
-      "rule": "R-04",
-      "evidence": "мелковкрап"
-    },
-    {
-      "fragment": "crop13",
-      "line": 1,
-      "rule": "R-04",
-      "evidence": "наблю"
-    },
-    {
-      "fragment": "crop13",
-      "line": 3,
-      "rule": "R-04",
-      "evidence": "гидроокислов"
     },
     {
       "fragment": "crop15",
@@ -270,33 +155,9 @@
     },
     {
       "fragment": "crop21",
-      "line": 0,
-      "rule": "R-04",
-      "evidence": "мелковкрапленные"
-    },
-    {
-      "fragment": "crop21",
-      "line": 4,
-      "rule": "R-04",
-      "evidence": "гидроокислами"
-    },
-    {
-      "fragment": "crop21",
       "line": 5,
       "rule": "R-04",
       "evidence": "кальцитовыми"
-    },
-    {
-      "fragment": "crop22",
-      "line": 1,
-      "rule": "R-04",
-      "evidence": "рованные"
-    },
-    {
-      "fragment": "crop22",
-      "line": 1,
-      "rule": "R-04",
-      "evidence": "мелковкрапленные"
     },
     {
       "fragment": "crop22",
@@ -318,27 +179,9 @@
     },
     {
       "fragment": "crop25",
-      "line": 2,
-      "rule": "R-04",
-      "evidence": "гидроокис"
-    },
-    {
-      "fragment": "crop25",
-      "line": 3,
-      "rule": "R-04",
-      "evidence": "лами"
-    },
-    {
-      "fragment": "crop25",
       "line": 4,
       "rule": "R-04",
       "evidence": "карбо"
-    },
-    {
-      "fragment": "crop27",
-      "line": null,
-      "rule": "R-01",
-      "evidence": "Трахибазальты красно-бурые средне мелковкрапленные. Порода окварцована, слабо хлоритизирована. Отмечаются"
     },
     {
       "fragment": "crop27",
@@ -347,46 +190,10 @@
       "evidence": "Трахибазальты"
     },
     {
-      "fragment": "crop27",
-      "line": 2,
-      "rule": "R-04",
-      "evidence": "мелковкрапленные"
-    },
-    {
-      "fragment": "crop28",
-      "line": null,
-      "rule": "R-01",
-      "evidence": "Долериты буровато-серые с мелко зернистой основной массой. В породе отмечается множество вклю чений размером до 3мм гидр"
-    },
-    {
-      "fragment": "crop28",
-      "line": 6,
-      "rule": "R-04",
-      "evidence": "зернистой"
-    },
-    {
       "fragment": "crop28",
       "line": 6,
       "rule": "R-04",
       "evidence": "основной"
-    },
-    {
-      "fragment": "crop28",
-      "line": 7,
-      "rule": "R-04",
-      "evidence": "вклю"
-    },
-    {
-      "fragment": "crop28",
-      "line": 8,
-      "rule": "R-04",
-      "evidence": "чений"
-    },
-    {
-      "fragment": "crop28",
-      "line": 8,
-      "rule": "R-04",
-      "evidence": "гидроокис"
     }
   ]
 }

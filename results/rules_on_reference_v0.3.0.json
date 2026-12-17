@@ -1,0 +1,392 @@
+{
+  "rules_version": "2027.01-a3",
+  "n_fragments": 22,
+  "n_lines": 105,
+  "findings_total": 63,
+  "findings_per_rule": {
+    "R-01": 14,
+    "R-04": 47,
+    "R-07": 1,
+    "R-09": 1
+  },
+  "findings": [
+    {
+      "fragment": "crop04",
+      "line": null,
+      "rule": "R-01",
+      "evidence": "серые средне-мелковкрапленные порфировые. Вкрапленники представ лены плагиоклазом, темноцветны ми минералами, которые за"
+    },
+    {
+      "fragment": "crop04",
+      "line": 0,
+      "rule": "R-04",
+      "evidence": "мелковкрапленные"
+    },
+    {
+      "fragment": "crop04",
+      "line": 4,
+      "rule": "R-04",
+      "evidence": "щены"
+    },
+    {
+      "fragment": "crop05a",
+      "line": 2,
+      "rule": "R-04",
+      "evidence": "мелковкрапленные"
+    },
+    {
+      "fragment": "crop05a",
+      "line": 3,
+      "rule": "R-04",
+      "evidence": "далекаменные"
+    },
+    {
+      "fragment": "crop05a",
+      "line": 6,
+      "rule": "R-04",
+      "evidence": "хлоритизи"
+    },
+    {
+      "fragment": "crop05a",
+      "line": 4,
+      "rule": "R-07",
+      "evidence": "размером от 3-5"
+    },
+    {
+      "fragment": "crop05c",
+      "line": 1,
+      "rule": "R-04",
+      "evidence": "мелковкрапленные"
+    },
+    {
+      "fragment": "crop06",
+      "line": null,
+      "rule": "R-01",
+      "evidence": "Метасоматиты зеленовато бурые интенсивно хлорити зированы с кварц-хлоритовы ми включениями размером"
+    },
+    {
+      "fragment": "crop06",
+      "line": 1,
+      "rule": "R-04",
+      "evidence": "Метасоматиты"
+    },
+    {
+      "fragment": "crop06",
+      "line": 3,
+      "rule": "R-04",
+      "evidence": "зированы"
+    },
+    {
+      "fragment": "crop07",
+      "line": null,
+      "rule": "R-01",
+      "evidence": "зеленое, средне-мелковкрапленные (до 10-15%) вополнена хлори том, редко кварцем. Порода хлоритизирована, гемати"
+    },
+    {
+      "fragment": "crop07",
+      "line": 0,
+      "rule": "R-04",
+      "evidence": "мелковкрапленные"
+    },
+    {
+      "fragment": "crop07",
+      "line": 2,
+      "rule": "R-04",
+      "evidence": "вополнена"
+    },
+    {
+      "fragment": "crop08",
+      "line": 2,
+      "rule": "R-04",
+      "evidence": "вато"
+    },
+    {
+      "fragment": "crop08",
+      "line": 2,
+      "rule": "R-04",
+      "evidence": "мелковкрапленные"
+    },
+    {
+      "fragment": "crop08",
+      "line": 4,
+      "rule": "R-04",
+      "evidence": "гидроокислами"
+    },
+    {
+      "fragment": "crop09",
+      "line": null,
+      "rule": "R-01",
+      "evidence": "средне-мелковкрапленные, порфировые. Вкрапленники представлены плагиок лазом и темноцветными минералами Порода гематитиз"
+    },
+    {
+      "fragment": "crop09",
+      "line": 1,
+      "rule": "R-04",
+      "evidence": "мелковкрапленные"
+    },
+    {
+      "fragment": "crop09",
+      "line": 2,
+      "rule": "R-04",
+      "evidence": "плагиок"
+    },
+    {
+      "fragment": "crop09",
+      "line": 6,
+      "rule": "R-04",
+      "evidence": "кальцитовые"
+    },
+    {
+      "fragment": "crop10",
+      "line": null,
+      "rule": "R-01",
+      "evidence": "Миндалины выполнена хлоритом, количество до 3-5%, размером до 3-6мм"
+    },
+    {
+      "fragment": "crop11",
+      "line": 1,
+      "rule": "R-04",
+      "evidence": "бурого"
+    },
+    {
+      "fragment": "crop11",
+      "line": 3,
+      "rule": "R-04",
+      "evidence": "ритизированные"
+    },
+    {
+      "fragment": "crop11",
+      "line": 4,
+      "rule": "R-04",
+      "evidence": "окатанной"
+    },
+    {
+      "fragment": "crop12",
+      "line": 0,
+      "rule": "R-04",
+      "evidence": "бурого"
+    },
+    {
+      "fragment": "crop12",
+      "line": 3,
+      "rule": "R-04",
+      "evidence": "вулка"
+    },
+    {
+      "fragment": "crop12",
+      "line": 5,
+      "rule": "R-04",
+      "evidence": "мелковкрап"
+    },
+    {
+      "fragment": "crop13",
+      "line": null,
+      "rule": "R-01",
+      "evidence": "ватым оттенком, средне-мелковкрап ленные, порфировые. В породе наблю дается множество включений (до 20-30%) гидроокислов"
+    },
+    {
+      "fragment": "crop13",
+      "line": 0,
+      "rule": "R-04",
+      "evidence": "ватым"
+    },
+    {
+      "fragment": "crop13",
+      "line": 0,
+      "rule": "R-04",
+      "evidence": "мелковкрап"
+    },
+    {
+      "fragment": "crop13",
+      "line": 1,
+      "rule": "R-04",
+      "evidence": "наблю"
+    },
+    {
+      "fragment": "crop13",
+      "line": 3,
+      "rule": "R-04",
+      "evidence": "гидроокислов"
+    },
+    {
+      "fragment": "crop15",
+      "line": null,
+      "rule": "R-01",
+      "evidence": "мелкозернистое, пироксен-плагиоклазо вые. Порода хлоритизирована и гематитизирована. Гематитизация размером 1-3мм. В пор"
+    },
+    {
+      "fragment": "crop15",
+      "line": 2,
+      "rule": "R-04",
+      "evidence": "Гематитизация"
+    },
+    {
+      "fragment": "crop17",
+      "line": null,
+      "rule": "R-01",
+      "evidence": "далекаменные. Миндалины"
+    },
+    {
+      "fragment": "crop17",
+      "line": 2,
+      "rule": "R-04",
+      "evidence": "далекаменные"
+    },
+    {
+      "fragment": "crop17",
+      "line": null,
+      "rule": "R-09",
+      "evidence": "1 confident lines"
+    },
+    {
+      "fragment": "crop18",
+      "line": 5,
+      "rule": "R-04",
+      "evidence": "вулканическим"
+    },
+    {
+      "fragment": "crop19",
+      "line": null,
+      "rule": "R-01",
+      "evidence": "более 5-10% от массы породы размером 3-5мм. Порода хлоритизирована, трещиновата, по трещинам корочки кальцита. Наблюдают"
+    },
+    {
+      "fragment": "crop19",
+      "line": 5,
+      "rule": "R-04",
+      "evidence": "ориентированные"
+    },
+    {
+      "fragment": "crop20",
+      "line": null,
+      "rule": "R-01",
+      "evidence": "хлоритом, редко плагиоклазом, размером 5мм, редко 10мм в количестве 15-20% от массы породы. Порода"
+    },
+    {
+      "fragment": "crop21",
+      "line": null,
+      "rule": "R-01",
+      "evidence": "мелковкрапленные, миндалекаменные. Миндалины до 10% выполнены хлоритом размером до 7мм. Порода хлоритизирована, участкам"
+    },
+    {
+      "fragment": "crop21",
+      "line": 0,
+      "rule": "R-04",
+      "evidence": "мелковкрапленные"
+    },
+    {
+      "fragment": "crop21",
+      "line": 4,
+      "rule": "R-04",
+      "evidence": "гидроокислами"
+    },
+    {
+      "fragment": "crop21",
+      "line": 5,
+      "rule": "R-04",
+      "evidence": "кальцитовыми"
+    },
+    {
+      "fragment": "crop22",
+      "line": 1,
+      "rule": "R-04",
+      "evidence": "рованные"
+    },
+    {
+      "fragment": "crop22",
+      "line": 1,
+      "rule": "R-04",
+      "evidence": "мелковкрапленные"
+    },
+    {
+      "fragment": "crop22",
+      "line": 4,
+      "rule": "R-04",
+      "evidence": "кальцитовых"
+    },
+    {
+      "fragment": "crop25",
+      "line": null,
+      "rule": "R-01",
+      "evidence": "той основной массой. Порода хлоритизирована, участками про питана в виде полос гидроокис лами железа. Порода трещиновата"
+    },
+    {
+      "fragment": "crop25",
+      "line": 0,
+      "rule": "R-04",
+      "evidence": "основной"
+    },
+    {
+      "fragment": "crop25",
+      "line": 2,
+      "rule": "R-04",
+      "evidence": "гидроокис"
+    },
+    {
+      "fragment": "crop25",
+      "line": 3,
+      "rule": "R-04",
+      "evidence": "лами"
+    },
+    {
+      "fragment": "crop25",
+      "line": 4,
+      "rule": "R-04",
+      "evidence": "карбо"
+    },
+    {
+      "fragment": "crop27",
+      "line": null,
+      "rule": "R-01",
+      "evidence": "Трахибазальты красно-бурые средне мелковкрапленные. Порода окварцована, слабо хлоритизирована. Отмечаются"
+    },
+    {
+      "fragment": "crop27",
+      "line": 1,
+      "rule": "R-04",
+      "evidence": "Трахибазальты"
+    },
+    {
+      "fragment": "crop27",
+      "line": 2,
+      "rule": "R-04",
+      "evidence": "мелковкрапленные"
+    },
+    {
+      "fragment": "crop28",
+      "line": null,
+      "rule": "R-01",
+      "evidence": "Долериты буровато-серые с мелко зернистой основной массой. В породе отмечается множество вклю чений размером до 3мм гидр"
+    },
+    {
+      "fragment": "crop28",
+      "line": 6,
+      "rule": "R-04",
+      "evidence": "зернистой"
+    },
+    {
+      "fragment": "crop28",
+      "line": 6,
+      "rule": "R-04",
+      "evidence": "основной"
+    },
+    {
+      "fragment": "crop28",
+      "line": 7,
+      "rule": "R-04",
+      "evidence": "вклю"
+    },
+    {
+      "fragment": "crop28",
+      "line": 8,
+      "rule": "R-04",
+      "evidence": "чений"
+    },
+    {
+      "fragment": "crop28",
+      "line": 8,
+      "rule": "R-04",
+      "evidence": "гидроокис"
+    }
+  ]
+}
