@@ -1,0 +1,73 @@
+{
+  "rules_version": "2027.01-a4",
+  "calibrator": "results/poc_lines.csv (105 development lines, PoC-1)",
+  "n_lines": 105,
+  "n_fragments": 22,
+  "rule_agreement": {
+    "reference_findings": 31,
+    "ocr_findings": 128,
+    "matched": 31,
+    "recall_of_reference_findings": 1.0,
+    "share_of_ocr_findings_also_on_reference": 0.2421875,
+    "per_rule_reference": {
+      "R-01": 11,
+      "R-04": 19,
+      "R-09": 1
+    },
+    "per_rule_ocr": {
+      "R-01": 22,
+      "R-04": 228,
+      "R-09": 1
+    }
+  },
+  "gating": [
+    {
+      "tau": 1.0,
+      "escalated_lines": 105,
+      "escalation_rate": 1.0,
+      "auto_accepted_lines": 0,
+      "auto_accepted_unusable": 0,
+      "precision_of_auto_accepted": null
+    },
+    {
+      "tau": 0.5,
+      "escalated_lines": 105,
+      "escalation_rate": 1.0,
+      "auto_accepted_lines": 0,
+      "auto_accepted_unusable": 0,
+      "precision_of_auto_accepted": null
+    },
+    {
+      "tau": 0.3,
+      "escalated_lines": 101,
+      "escalation_rate": 0.9619047619047619,
+      "auto_accepted_lines": 4,
+      "auto_accepted_unusable": 4,
+      "precision_of_auto_accepted": 0.0
+    },
+    {
+      "tau": 0.2,
+      "escalated_lines": 93,
+      "escalation_rate": 0.8857142857142857,
+      "auto_accepted_lines": 12,
+      "auto_accepted_unusable": 8,
+      "precision_of_auto_accepted": 0.3333333333333333
+    },
+    {
+      "tau": 0.1,
+      "escalated_lines": 69,
+      "escalation_rate": 0.6571428571428571,
+      "auto_accepted_lines": 36,
+      "auto_accepted_unusable": 28,
+      "precision_of_auto_accepted": 0.2222222222222222
+    },
+    {
+      "tau": 0.05,
+      "escalated_lines": 43,
+      "escalation_rate": 0.4095238095238095,
+      "auto_accepted_lines": 62,
+      "auto_accepted_unusable": 54,
+      "precision_of_auto_accepted": 0.12903225806451613
+    }
+  ]
+}

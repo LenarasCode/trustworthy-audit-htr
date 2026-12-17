@@ -19,3 +19,4 @@ AT-17,NFR-07,Trust metrics on held-out set,"frozen held-out, expert labels","pre
 AT-18,NFR-10,Recognition accuracy,"frozen held-out lines, both baselines",CER ≤ 0.35; CI of difference excludes 0,planned W7
 AT-19,NFR-08,Reproducibility,fresh clone on a clean machine,"one command → tests green, results regenerated",CI partial; W6
 AT-20,FR-06,Evidence coverage,processed pages with regulatory flags,≥ 90% flags carry a clause ID,planned W6
+AT-27,"FR-03, NFR-07",Pilot set-up without the model,"replay recognizer, crop21",Recorded TrOCR text and confidence returned; TrOCR calibration applied; provenance starts with replay:,"auto, pass"

@@ -11,3 +11,4 @@ synthetic_preview/
 var/
 venv/
 .env
+dump.rdb

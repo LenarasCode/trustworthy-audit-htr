@@ -34,3 +34,13 @@
 | Date | Key prompt | What the AI produced | Parts affected | What the student checked or changed |
 | --- | --- | --- | --- | --- |
 | 2026-12-18 | «ссылку дай на гитхаб ... и сделай вот эти асики тоже тема та же» (Assignments 3 and 4 attached) | PB-13, PB-14, PB-21, PB-09, PB-12, PB-18 code and tests; CI stages; structured review of #57 and its fixes; release notes | `trustlog/`, `tests/`, `poc/`, `.github/`, Docker files, `docs/a3/` | Student set the constraints (push from her account, no fabricated data), reviews the report and the release |
+
+## Assignment 4 (testing and evaluation)
+
+| Date | Key prompt | What the AI produced | Parts affected | What the student checked or changed |
+| --- | --- | --- | --- | --- |
+| 2026-12-18 | Same request as Assignment 3 («сделай вот эти асики тоже») | OWASP tests ST01–ST10 (written before the fixes), fixes S-01…S-04, CI security job; rule fixes D-02…D-04 after the rule run on reference text; boundary tests BT-01…BT-10 and fix D-06; Tesseract baseline and fragment-grouped bootstrap; experiment E-2 (rules on TrOCR output, gating cost); replay recognizer for the pilot; test matrix from JUnit; issue log, security record, evaluation, efficiency analysis, risk update, pilot kit | `tests/`, `trustlog/web.py`, `trustlog/rules/`, `trustlog/recognizer/stub.py`, `poc/`, `tools/`, `docs/a4/`, `project-management/` | _to be filled by the student: what was re-run, read and changed_ |
+
+Not done by the AI and left to the student: the user pilot (real participants), actual person-hours, the
+GitHub release/tag, the speed measurement on the target CPU (Colab), and the TrOCR runs (model hub blocked
+in the AI environment). All numbers in `docs/a4/` come from scripts in `poc/` and files in `results/`.

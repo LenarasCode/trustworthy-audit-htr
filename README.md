@@ -94,6 +94,19 @@ python -m trustlog process dataset/images/crop12.jpg && python -m trustlog verif
 lint (ruff incl. security rules) → tests on SQLite and on PostgreSQL + Redis (JUnit artifacts) →
 workflow smoke test and Docker stack test (build, start, upload through the API, worker, audit check).
 
+### Assignment 4: tests and evaluation (reproduce)
+
+```bash
+pytest -q --junitxml=results/junit-sqlite.xml                       # 63 tests (1 needs a broker)
+python tools/junit_to_matrix.py results/junit-sqlite.xml            # -> docs/a4/test_matrix.csv
+python poc/rules_on_reference.py                                    # E-1 rules on reference text
+python poc/rules_on_ocr.py                                          # E-2 rules on TrOCR output, gating cost
+python poc/baseline_tesseract.py && python poc/compare_bootstrap.py # E-3 Tesseract baseline, bootstrap CI
+TRUSTLOG_RECOGNIZER=replay python -m trustlog serve                 # pilot set-up without the model
+```
+
+Results and records: `docs/a4/` (evaluation, security, issue log, efficiency, pilot kit).
+
 ### Course documents in the repository
 | What | Where |
 | --- | --- |
