@@ -45,7 +45,8 @@ def main(argv=None):
         rec = make_recognizer(cfg.recognizer, cfg)
         runner = InlineJobRunner(sf, store, rec, RuleEngine(cfg.rules_file), cfg.confidence_threshold,
                                  Calibrator.load(cfg.calibration_file, rec.version))
-        print(json.dumps(runner.submit(doc_id, store.put(data), "cli", args.fragment_id or Path(args.image).stem), indent=2))
+        fid = args.fragment_id or Path(args.image).stem
+        print(json.dumps(runner.submit(doc_id, store.put(data), "cli", fid), indent=2))
     elif args.cmd == "verify-audit":
         with make_session_factory(cfg.database_url)() as s:
             ok, bad = audit.verify_chain(s)

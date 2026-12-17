@@ -27,8 +27,8 @@ def cer(ref: str, hyp: str) -> float:
 
 def auroc(scores: list[float], labels: list[int]) -> float:
     """Probability that a random positive scores higher than a random negative (ties count 1/2)."""
-    pos = [s for s, y in zip(scores, labels) if y]
-    neg = [s for s, y in zip(scores, labels) if not y]
+    pos = [s for s, y in zip(scores, labels, strict=True) if y]
+    neg = [s for s, y in zip(scores, labels, strict=True) if not y]
     if not pos or not neg:
         return float("nan")
     wins = sum((p > n) + 0.5 * (p == n) for p in pos for n in neg)
@@ -52,20 +52,20 @@ def ece(conf: list[float], correct: list[int], bins: int = 10) -> float:
 def choose_tau(conf: list[float], correct: list[int], target_precision: float) -> float | None:
     """Lowest threshold whose accepted set (conf >= tau) has precision >= target. None if none does."""
     for t in sorted(set(conf)):
-        acc = [c for s, c in zip(conf, correct) if s >= t]
+        acc = [c for s, c in zip(conf, correct, strict=True) if s >= t]
         if acc and sum(acc) / len(acc) >= target_precision:
             return t
     return None
 
 
 def precision_coverage(conf, correct, tau):
-    acc = [c for s, c in zip(conf, correct) if s >= tau]
+    acc = [c for s, c in zip(conf, correct, strict=True) if s >= tau]
     prec = sum(acc) / len(acc) if acc else float("nan")
     return prec, len(acc) / len(conf)
 
 
 def bootstrap_ci(fn, n_items: int, reps: int = 2000, seed: int = 7, alpha: float = 0.05):
-    rng = random.Random(seed)
+    rng = random.Random(seed)  # noqa: S311  bootstrap resampling, not cryptography
     vals = []
     for _ in range(reps):
         idx = [rng.randrange(n_items) for _ in range(n_items)]

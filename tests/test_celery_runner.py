@@ -62,3 +62,12 @@ def test_AT13_upload_acknowledged_fast_and_worker_finishes(cfg, monkeypatch):
             time.sleep(0.1)
     assert doc["status"] == "done", doc
     assert len(doc["pages"][0]["lines"]) == 16
+
+
+def test_AT26_broker_down_gives_503_and_failed_document(cfg, monkeypatch):
+    """Regression for review finding F-1 (PR #57)."""
+    c = _app(cfg, monkeypatch, "redis://localhost:6399/0")   # nothing listens on this port
+    r = _upload(c)
+    assert r.status_code == 503
+    doc = c.get("/api/documents/1").get_json()
+    assert doc["status"] == "failed" and "queue unavailable" in doc["error"]

@@ -48,7 +48,7 @@ def test_AT01_AT02_upload_segments_recognizes_and_stores_provenance(app, fragmen
     page = doc["pages"][0]
     assert doc["status"] == "done" and len(doc["sha256"]) == 64
     assert page["model_version"].startswith("oracle") and page["rules_version"]
-    assert all(0.0 <= l["confidence"] <= 1.0 for l in page["lines"])
+    assert all(0.0 <= ln["confidence"] <= 1.0 for ln in page["lines"])
     assert c.get(f"/lines/{page['lines'][0]['id']}/image").mimetype == "image/png"
 
 
@@ -65,7 +65,7 @@ def test_AT04_e2e_low_confidence_lines_reach_human_queue(app):
     data = (ROOT / "dataset" / "images" / "crop12.jpg").read_bytes()  # 11 of 16 lines have no reference
     s = upload(c, data, name="crop12.jpg", fid="crop12").get_json()
     page = c.get(f"/api/documents/{s['document_id']}").get_json()["pages"][0]
-    low = {l["id"] for l in page["lines"] if l["confidence"] < 0.5}
+    low = {ln["id"] for ln in page["lines"] if ln["confidence"] < 0.5}
     queued = {f["line_id"] for f in page["flags"] if f["rule_id"] == "TRUST-01"}
     assert low and low == queued
 
