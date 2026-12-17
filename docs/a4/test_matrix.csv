@@ -1,34 +1,35 @@
 Test ID,Kind,Requirement / defect,Expected behaviour,Test (file::function),Actual (sqlite),Actual (postgresql),Result
-BT-01,boundary / failure,NFR-02 / NFR-05 (robustness),confidence exactly tau is confident and just below is escalated,test_boundaries::test_BT01_confidence_exactly_tau_is_confident_and_just_below_is_escalated,passed (0.00 s),passed (0.00 s),PASS
+BT-01,boundary / failure,NFR-02 / NFR-05 (robustness),confidence exactly tau is confident and just below is escalated,test_boundaries::test_BT01_confidence_exactly_tau_is_confident_and_just_below_is_escalated,passed (0.01 s),passed (0.00 s),PASS
 BT-02,boundary / failure,NFR-02 / NFR-05 (robustness),default tau 1 escalates every line even at 0 99,test_boundaries::test_BT02_default_tau_1_escalates_every_line_even_at_0_99,passed (0.00 s),passed (0.00 s),PASS
 BT-03,boundary / failure,NFR-02 / NFR-05 (robustness),percent boundary 100 passes 101 fails,test_boundaries::test_BT03_percent_boundary_100_passes_101_fails,passed (0.00 s),passed (0.00 s),PASS
 BT-04,boundary / failure,NFR-02 / NFR-05 (robustness),angle boundary 90 passes 91 fails,test_boundaries::test_BT04_angle_boundary_90_passes_91_fails,passed (0.00 s),passed (0.00 s),PASS
 BT-05,boundary / failure,NFR-02 / NFR-05 (robustness),unreadable page boundary min lines,test_boundaries::test_BT05_unreadable_page_boundary_min_lines,passed (0.00 s),passed (0.00 s),PASS
-BT-06,boundary / failure,NFR-02 / NFR-05 (robustness),empty upload is rejected not crashing,test_boundaries::test_BT06_empty_upload_is_rejected_not_crashing,passed (0.25 s),passed (0.45 s),PASS
-BT-07,boundary / failure,NFR-02 / NFR-05 (robustness),upload over size limit gives 413,test_boundaries::test_BT07_upload_over_size_limit_gives_413,passed (0.23 s),passed (0.33 s),PASS
-BT-08,boundary / failure,NFR-02 / NFR-05 (robustness),extension check is case insensitive,test_boundaries::test_BT08_extension_check_is_case_insensitive,passed (0.91 s),passed (0.98 s),PASS
-BT-09,boundary / failure,NFR-02 / NFR-05 (robustness),lockout boundary four failures still allow login,test_boundaries::test_BT09_lockout_boundary_four_failures_still_allow_login,passed (0.43 s),passed (0.53 s),PASS
-BT-10,boundary / failure,NFR-02 / NFR-05 (robustness),empty audit log verifies and single record chain is valid,test_boundaries::test_BT10_empty_audit_log_verifies_and_single_record_chain_is_valid,passed (0.01 s),passed (0.05 s),PASS
+BT-06,boundary / failure,NFR-02 / NFR-05 (robustness),empty upload is rejected not crashing,test_boundaries::test_BT06_empty_upload_is_rejected_not_crashing,passed (0.28 s),passed (0.38 s),PASS
+BT-07,boundary / failure,NFR-02 / NFR-05 (robustness),upload over size limit gives 413,test_boundaries::test_BT07_upload_over_size_limit_gives_413,passed (0.22 s),passed (0.28 s),PASS
+BT-08,boundary / failure,NFR-02 / NFR-05 (robustness),extension check is case insensitive,test_boundaries::test_BT08_extension_check_is_case_insensitive,passed (1.34 s),passed (0.96 s),PASS
+BT-09,boundary / failure,NFR-02 / NFR-05 (robustness),lockout boundary four failures still allow login,test_boundaries::test_BT09_lockout_boundary_four_failures_still_allow_login,passed (0.47 s),passed (0.53 s),PASS
+BT-10,boundary / failure,NFR-02 / NFR-05 (robustness),empty audit log verifies and single record chain is valid,test_boundaries::test_BT10_empty_audit_log_verifies_and_single_record_chain_is_valid,passed (0.01 s),passed (0.04 s),PASS
 AT-21,acceptance,,platt fit lowers overconfidence and keeps order,test_calibration_queue::test_AT21_platt_fit_lowers_overconfidence_and_keeps_order,passed (0.00 s),passed (0.00 s),PASS
 AT-21,acceptance,,calibration is model specific,test_calibration_queue::test_AT21_calibration_is_model_specific,passed (0.00 s),passed (0.00 s),PASS
 AT-21,acceptance,,committed calibration meets ece target,test_calibration_queue::test_AT21_committed_calibration_meets_ece_target,passed (0.00 s),passed (0.00 s),PASS
-AT-22,acceptance,,queue lists least confident first,test_calibration_queue::test_AT22_queue_lists_least_confident_first,passed (0.35 s),passed (0.43 s),PASS
-AT-25,acceptance,,eager celery path processes document,test_celery_runner::test_AT25_eager_celery_path_processes_document,passed (0.22 s),passed (0.32 s),PASS
-AT-13,acceptance,NFR-01,upload acknowledged fast and worker finishes,test_celery_runner::test_AT13_upload_acknowledged_fast_and_worker_finishes,skipped (0.00 s): set TRUSTLOG_TEST_BROKER_URL to run against a real Redis broker,passed (1.44 s),PASS (skip on some backend)
-AT-26,acceptance,,broker down gives 503 and failed document,test_celery_runner::test_AT26_broker_down_gives_503_and_failed_document,passed (0.81 s),passed (0.83 s),PASS
+AT-22,acceptance,,queue lists least confident first,test_calibration_queue::test_AT22_queue_lists_least_confident_first,passed (0.31 s),passed (0.42 s),PASS
+AT-25,acceptance,,eager celery path processes document,test_celery_runner::test_AT25_eager_celery_path_processes_document,passed (0.21 s),passed (0.28 s),PASS
+AT-13,acceptance,NFR-01,upload acknowledged fast and worker finishes,test_celery_runner::test_AT13_upload_acknowledged_fast_and_worker_finishes,skipped (0.00 s): set TRUSTLOG_TEST_BROKER_URL to run against a real Redis broker,passed (1.37 s),PASS (skip on some backend)
+AT-26,acceptance,,broker down gives 503 and failed document,test_celery_runner::test_AT26_broker_down_gives_503_and_failed_document,passed (0.82 s),passed (0.83 s),PASS
 ,unit,supporting,cer basic,test_poc_metrics::test_cer_basic,passed (0.00 s),passed (0.00 s),PASS
 ,unit,supporting,auroc perfect random and ties,test_poc_metrics::test_auroc_perfect_random_and_ties,passed (0.00 s),passed (0.00 s),PASS
 ,unit,supporting,ece perfectly calibrated is zero,test_poc_metrics::test_ece_perfectly_calibrated_is_zero,passed (0.00 s),passed (0.00 s),PASS
 ,unit,supporting,choose tau and precision,test_poc_metrics::test_choose_tau_and_precision,passed (0.00 s),passed (0.00 s),PASS
 ,unit,supporting,percentile,test_poc_metrics::test_percentile,passed (0.00 s),passed (0.00 s),PASS
-AT-23,acceptance,,trocr options from config,test_recognizer_config::test_AT23_trocr_options_from_config,passed (0.00 s),passed (0.01 s),PASS
+AT-23,acceptance,,trocr options from config,test_recognizer_config::test_AT23_trocr_options_from_config,passed (0.00 s),passed (0.02 s),PASS
 AT-23,acceptance,,unknown recognizer is rejected,test_recognizer_config::test_AT23_unknown_recognizer_is_rejected,passed (0.00 s),passed (0.00 s),PASS
+AT-27,acceptance,"FR-03, NFR-07",replay recognizer returns recorded trocr output and uses its calibration,test_recognizer_config::test_AT27_replay_recognizer_returns_recorded_trocr_output_and_uses_its_calibration,passed (0.00 s),passed (0.00 s),PASS
 AT-05,acceptance,FR-05,rock type present gives no flag,test_rules::test_AT05_rock_type_present_gives_no_flag,passed (0.00 s),passed (0.00 s),PASS
 AT-05,acceptance,FR-05,rock type missing is flagged with evidence,test_rules::test_AT05_rock_type_missing_is_flagged_with_evidence,passed (0.00 s),passed (0.00 s),PASS
 AT-06,acceptance,FR-05,percent above 100 is flagged on its line,test_rules::test_AT06_percent_above_100_is_flagged_on_its_line,passed (0.00 s),passed (0.00 s),PASS
 AT-06,acceptance,FR-05,inverted interval is flagged and valid one is not,test_rules::test_AT06_inverted_interval_is_flagged_and_valid_one_is_not,passed (0.00 s),passed (0.00 s),PASS
 AT-07,acceptance,FR-05,unresolved token is low severity,test_rules::test_AT07_unresolved_token_is_low_severity,passed (0.00 s),passed (0.00 s),PASS
-AT-08,acceptance,"FR-05, BR-05",every finding carries rule version and source,test_rules::test_AT08_every_finding_carries_rule_version_and_source,passed (0.00 s),passed (0.00 s),PASS
+AT-08,acceptance,"FR-05, BR-05",every finding carries rule version and source,test_rules::test_AT08_every_finding_carries_rule_version_and_source,passed (0.00 s),passed (0.01 s),PASS
 AT-08,acceptance,"FR-05, BR-05",rules yaml rejects unknown rule,test_rules::test_AT08_rules_yaml_rejects_unknown_rule,passed (0.00 s),passed (0.00 s),PASS
 ,unit,supporting,registry has unique ids,test_rules::test_registry_has_unique_ids,passed (0.00 s),passed (0.00 s),PASS
 R-05,rule unit,FR-05 (rule R-05),size ranges,test_rules_r05_r10::test_R05_size_ranges,passed (0.00 s),passed (0.00 s),PASS
@@ -40,24 +41,24 @@ R-10,rule unit,FR-05 (rule R-10),angles,test_rules_r05_r10::test_R10_angles,pass
 D-02,regression,defect D-02,size range with unit after second number is not flagged,test_rules_r05_r10::test_D02_size_range_with_unit_after_second_number_is_not_flagged,passed (0.00 s),passed (0.00 s),PASS
 D-03,regression,defect D-03,extra rock types are recognised,test_rules_r05_r10::test_D03_extra_rock_types_are_recognised,passed (0.00 s),passed (0.00 s),PASS
 D-04,regression,defect D-04,word split over line break is not flagged,test_rules_r05_r10::test_D04_word_split_over_line_break_is_not_flagged,passed (0.01 s),passed (0.01 s),PASS
-ST-01,security,"NFR-05 (security), OWASP Top 10",A01 decision without csrf token is refused,test_security::test_ST01_A01_decision_without_csrf_token_is_refused,passed (0.38 s),passed (0.46 s),PASS
-ST-02,security,"NFR-05 (security), OWASP Top 10",A01 upload without csrf token is refused,test_security::test_ST02_A01_upload_without_csrf_token_is_refused,passed (0.26 s),passed (0.35 s),PASS
-ST-03,security,"NFR-05 (security), OWASP Top 10",A02 A07 session key is not the published default,test_security::test_ST03_A02_A07_session_key_is_not_the_published_default,passed (0.02 s),passed (0.07 s),PASS
-ST-04,security,"NFR-05 (security), OWASP Top 10",A03 sql injection in login fails,test_security::test_ST04_A03_sql_injection_in_login_fails,passed (0.22 s),passed (0.30 s),PASS
-ST-05,security,"NFR-05 (security), OWASP Top 10",A03 html in filename and comment is escaped,test_security::test_ST05_A03_html_in_filename_and_comment_is_escaped,passed (0.40 s),passed (0.55 s),PASS
-ST-06,security,"NFR-05 (security), OWASP Top 10",A04 path traversal filename is not used as path,test_security::test_ST06_A04_path_traversal_filename_is_not_used_as_path,passed (0.32 s),passed (0.41 s),PASS
-ST-07,security,"NFR-05 (security), OWASP Top 10",A04 decompression bomb is rejected cleanly,test_security::test_ST07_A04_decompression_bomb_is_rejected_cleanly,passed (1.37 s),passed (1.46 s),PASS
-ST-08,security,"NFR-05 (security), OWASP Top 10",A05 security headers present,test_security::test_ST08_A05_security_headers_present,passed (0.20 s),passed (0.28 s),PASS
-ST-09,security,"NFR-05 (security), OWASP Top 10",A05 no traceback in error responses,test_security::test_ST09_A05_no_traceback_in_error_responses,passed (0.25 s),passed (0.38 s),PASS
-ST-10,security,"NFR-05 (security), OWASP Top 10",A08 model download is pinned to a revision,test_security::test_ST10_A08_model_download_is_pinned_to_a_revision,passed (0.00 s),passed (0.02 s),PASS
+ST-01,security,"NFR-05 (security), OWASP Top 10",A01 decision without csrf token is refused,test_security::test_ST01_A01_decision_without_csrf_token_is_refused,passed (0.37 s),passed (0.46 s),PASS
+ST-02,security,"NFR-05 (security), OWASP Top 10",A01 upload without csrf token is refused,test_security::test_ST02_A01_upload_without_csrf_token_is_refused,passed (0.26 s),passed (0.33 s),PASS
+ST-03,security,"NFR-05 (security), OWASP Top 10",A02 A07 session key is not the published default,test_security::test_ST03_A02_A07_session_key_is_not_the_published_default,passed (0.02 s),passed (0.05 s),PASS
+ST-04,security,"NFR-05 (security), OWASP Top 10",A03 sql injection in login fails,test_security::test_ST04_A03_sql_injection_in_login_fails,passed (0.20 s),passed (0.27 s),PASS
+ST-05,security,"NFR-05 (security), OWASP Top 10",A03 html in filename and comment is escaped,test_security::test_ST05_A03_html_in_filename_and_comment_is_escaped,passed (0.39 s),passed (0.54 s),PASS
+ST-06,security,"NFR-05 (security), OWASP Top 10",A04 path traversal filename is not used as path,test_security::test_ST06_A04_path_traversal_filename_is_not_used_as_path,passed (0.33 s),passed (0.43 s),PASS
+ST-07,security,"NFR-05 (security), OWASP Top 10",A04 decompression bomb is rejected cleanly,test_security::test_ST07_A04_decompression_bomb_is_rejected_cleanly,passed (1.35 s),passed (1.54 s),PASS
+ST-08,security,"NFR-05 (security), OWASP Top 10",A05 security headers present,test_security::test_ST08_A05_security_headers_present,passed (0.22 s),passed (0.28 s),PASS
+ST-09,security,"NFR-05 (security), OWASP Top 10",A05 no traceback in error responses,test_security::test_ST09_A05_no_traceback_in_error_responses,passed (0.28 s),passed (0.35 s),PASS
+ST-10,security,"NFR-05 (security), OWASP Top 10",A08 model download is pinned to a revision,test_security::test_ST10_A08_model_download_is_pinned_to_a_revision,passed (0.00 s),passed (0.01 s),PASS
 AT-04,acceptance,"FR-04, BR-03",every line below tau is escalated and none above,test_trust_and_audit::test_AT04_every_line_below_tau_is_escalated_and_none_above,passed (0.00 s),passed (0.00 s),PASS
 AT-04,acceptance,"FR-04, BR-03",page rule judged on confident text only,test_trust_and_audit::test_AT04_page_rule_judged_on_confident_text_only,passed (0.00 s),passed (0.00 s),PASS
 AT-10,acceptance,"FR-09, NFR-05",audit chain detects tampering,test_trust_and_audit::test_AT10_audit_chain_detects_tampering,passed (0.01 s),passed (0.04 s),PASS
-AT-10,acceptance,"FR-09, NFR-05",deleting a record is detected,test_trust_and_audit::test_AT10_deleting_a_record_is_detected,passed (0.01 s),passed (0.06 s),PASS
-AT-11,acceptance,NFR-04,every route is public or role protected,test_web::test_AT11_every_route_is_public_or_role_protected,passed (0.21 s),passed (0.31 s),PASS
-AT-11,acceptance,NFR-04,anonymous api call is refused,test_web::test_AT11_anonymous_api_call_is_refused,passed (0.22 s),passed (0.29 s),PASS
-"AT-01, AT-02",acceptance,"FR-01, FR-02; FR-03, FR-07",upload segments recognizes and stores provenance,test_web::test_AT01_AT02_upload_segments_recognizes_and_stores_provenance,passed (0.33 s),passed (0.52 s),PASS
-AT-03,acceptance,FR-01,wrong file type is rejected,test_web::test_AT03_wrong_file_type_is_rejected,passed (0.29 s),passed (0.39 s),PASS
-AT-04,acceptance,"FR-04, BR-03",e2e low confidence lines reach human queue,test_web::test_AT04_e2e_low_confidence_lines_reach_human_queue,passed (0.34 s),passed (0.37 s),PASS
-"AT-09, AT-10",acceptance,"FR-08, BR-01; FR-09, NFR-05",reviewer decision is stored and audited,test_web::test_AT09_AT10_reviewer_decision_is_stored_and_audited,passed (0.53 s),passed (0.53 s),PASS
-AT-12,acceptance,"NFR-04, SP-02",account locks after five failed logins,test_web::test_AT12_account_locks_after_five_failed_logins,passed (0.55 s),passed (0.62 s),PASS
+AT-10,acceptance,"FR-09, NFR-05",deleting a record is detected,test_trust_and_audit::test_AT10_deleting_a_record_is_detected,passed (0.01 s),passed (0.05 s),PASS
+AT-11,acceptance,NFR-04,every route is public or role protected,test_web::test_AT11_every_route_is_public_or_role_protected,passed (0.21 s),passed (0.28 s),PASS
+AT-11,acceptance,NFR-04,anonymous api call is refused,test_web::test_AT11_anonymous_api_call_is_refused,passed (0.21 s),passed (0.27 s),PASS
+"AT-01, AT-02",acceptance,"FR-01, FR-02; FR-03, FR-07",upload segments recognizes and stores provenance,test_web::test_AT01_AT02_upload_segments_recognizes_and_stores_provenance,passed (0.33 s),passed (0.42 s),PASS
+AT-03,acceptance,FR-01,wrong file type is rejected,test_web::test_AT03_wrong_file_type_is_rejected,passed (0.28 s),passed (0.35 s),PASS
+AT-04,acceptance,"FR-04, BR-03",e2e low confidence lines reach human queue,test_web::test_AT04_e2e_low_confidence_lines_reach_human_queue,passed (0.33 s),passed (0.39 s),PASS
+"AT-09, AT-10",acceptance,"FR-08, BR-01; FR-09, NFR-05",reviewer decision is stored and audited,test_web::test_AT09_AT10_reviewer_decision_is_stored_and_audited,passed (0.47 s),passed (0.54 s),PASS
+AT-12,acceptance,"NFR-04, SP-02",account locks after five failed logins,test_web::test_AT12_account_locks_after_five_failed_logins,passed (0.53 s),passed (0.59 s),PASS

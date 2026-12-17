@@ -33,6 +33,8 @@ class Calibrator:
         if not path or not Path(path).exists():
             return cls()
         d = json.loads(Path(path).read_text(encoding="utf-8"))
+        if model_version is not None:
+            model_version = model_version.removeprefix("replay:")  # recorded output of the same model
         if model_version is not None and d.get("model") and d["model"] != model_version:
             return cls(source=f"identity (calibration is for {d['model']})")
         return cls(float(d["a"]), float(d["b"]), d.get("source", str(path)))

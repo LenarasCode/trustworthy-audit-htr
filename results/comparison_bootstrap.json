@@ -1,0 +1,17 @@
+{
+ "metric": "mean line CER difference TrOCR - Tesseract",
+ "observed": -0.44498164314963146,
+ "ci95": [
+  -0.4853038291614761,
+  -0.40452255563190176
+ ],
+ "resamples": 2000,
+ "grouped_by": "fragment",
+ "seed": 20270101,
+ "n_fragments": 22,
+ "n_lines": 105,
+ "evidence_coverage": {
+  "findings": 31,
+  "with_evidence_version_and_reference": 31
+ }
+}

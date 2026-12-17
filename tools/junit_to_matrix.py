@@ -5,6 +5,7 @@
 The requirement and kind of each test come from the ID in its name (AT-xx, ST-xx, BT-xx, D-xx, R-xx);
 the expected behaviour is the test name in words; the actual result is taken from the XML.
 """
+
 import csv
 import re
 import sys
@@ -13,12 +14,18 @@ from collections import OrderedDict
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-AT_REQ = {r["ID"]: r["Requirement"] for r in csv.DictReader(open(ROOT / "project-management" / "acceptance_tests.csv",
-                                                                   encoding="utf-8"))}
+AT_REQ = {
+    r["ID"]: r["Requirement"]
+    for r in csv.DictReader(open(ROOT / "project-management" / "acceptance_tests.csv", encoding="utf-8"))
+}
 ST_REQ = "NFR-05 (security), OWASP Top 10"
-KINDS = [(r"^test_(AT\d+(?:_AT\d+)*)_", "acceptance"), (r"^test_(ST\d+)_", "security"),
-         (r"^test_(BT\d+)_", "boundary / failure"), (r"^test_(D\d+)_", "regression"),
-         (r"^test_(R\d+)_", "rule unit")]
+KINDS = [
+    (r"^test_(AT\d+(?:_AT\d+)*)_", "acceptance"),
+    (r"^test_(ST\d+)_", "security"),
+    (r"^test_(BT\d+)_", "boundary / failure"),
+    (r"^test_(D\d+)_", "regression"),
+    (r"^test_(R\d+)_", "rule unit"),
+]
 
 
 def classify(name):
@@ -37,8 +44,8 @@ def classify(name):
             else:
                 req = "NFR-02 / NFR-05 (robustness)"
             label = ", ".join(i[:2] + "-" + i[2:] if i[:2] in ("AT", "ST", "BT") else i[0] + "-" + i[1:] for i in ids)
-            return label, kind, req, name[m.end():]
-    return "", "unit", "supporting", name[len("test_"):]
+            return label, kind, req, name[m.end() :]
+    return "", "unit", "supporting", name[len("test_") :]
 
 
 def main(paths):
@@ -59,8 +66,17 @@ def main(paths):
     out = ROOT / "docs" / "a4" / "test_matrix.csv"
     with open(out, "w", newline="", encoding="utf-8") as fh:
         w = csv.writer(fh)
-        w.writerow(["Test ID", "Kind", "Requirement / defect", "Expected behaviour", "Test (file::function)",
-                    *[f"Actual ({b})" for b in backends], "Result"])
+        w.writerow(
+            [
+                "Test ID",
+                "Kind",
+                "Requirement / defect",
+                "Expected behaviour",
+                "Test (file::function)",
+                *[f"Actual ({b})" for b in backends],
+                "Result",
+            ]
+        )
         for (cls, name), res in rows.items():
             tid, kind, req, words = classify(name)
             actual = []
@@ -68,8 +84,11 @@ def main(paths):
                 st, msg, t = res.get(b, ("not run", "", 0))
                 actual.append(f"{st} ({t:.2f} s)" + (f": {msg}" if msg and st != "passed" else ""))
             sts = {res.get(b, ("not run",))[0] for b in backends}
-            result = "PASS" if sts <= {"passed"} else ("PASS (skip on some backend)" if sts <= {"passed", "skipped"}
-                                                        else "FAIL")
+            result = (
+                "PASS"
+                if sts <= {"passed"}
+                else ("PASS (skip on some backend)" if sts <= {"passed", "skipped"} else "FAIL")
+            )
             w.writerow([tid, kind, req, words.replace("_", " "), f"{cls.split('.')[-1]}::{name}", *actual, result])
     print(f"{len(rows)} tests -> {out}")
 
