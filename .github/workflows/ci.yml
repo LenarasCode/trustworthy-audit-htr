@@ -15,6 +15,19 @@ jobs:
           python-version: "3.11"
       - run: pip install "ruff==0.16.*"
       - run: ruff check . --output-format github
+  security:
+    name: security scan (bandit, pip-audit)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install bandit pip-audit
+      - name: Static analysis of the application code (fails on medium or high)
+        run: bandit -r trustlog -ll
+      - name: Known vulnerabilities in dependencies
+        run: pip-audit -r requirements-app.txt --progress-spinner off
   test:
     name: tests (${{ matrix.db }})
     runs-on: ubuntu-latest
@@ -91,7 +104,8 @@ jobs:
         run: |
           docker compose exec -T web python -m trustlog add-user clerk1 clerk ci-pass
           curl -sf -c jar -d "username=clerk1&password=ci-pass" http://127.0.0.1:8000/login -o /dev/null -w "%{http_code}\n"
-          curl -sf -b jar -F file=@dataset/images/crop12.jpg -F fragment_id=crop12 http://127.0.0.1:8000/api/documents | tee upload.json
+          tok=$(curl -sf -b jar -c jar http://127.0.0.1:8000/api/csrf | python3 -c "import json,sys;print(json.load(sys.stdin)['csrf_token'])")
+          curl -sf -b jar -H "X-CSRF-Token: $tok" -F file=@dataset/images/crop12.jpg -F fragment_id=crop12 http://127.0.0.1:8000/api/documents | tee upload.json
           for i in $(seq 1 30); do
             s=$(curl -sf -b jar http://127.0.0.1:8000/api/documents/1 | python3 -c "import json,sys;print(json.load(sys.stdin)['status'])")
             echo "status=$s"; [ "$s" = done ] && break; sleep 2

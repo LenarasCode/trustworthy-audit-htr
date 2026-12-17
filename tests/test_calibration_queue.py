@@ -39,8 +39,9 @@ def test_AT22_queue_lists_least_confident_first(cfg):
     c = app.test_client()
     c.post("/login", data={"username": "clerk1", "password": "pw-clerk1"})
     data = (ROOT / "dataset" / "images" / "crop12.jpg").read_bytes()
+    tok = c.get("/api/csrf").get_json()["csrf_token"]
     c.post("/api/documents", data={"file": (io.BytesIO(data), "crop12.jpg"), "fragment_id": "crop12"},
-           content_type="multipart/form-data")
+           headers={"X-CSRF-Token": tok}, content_type="multipart/form-data")
     r = app.test_client()
     r.post("/login", data={"username": "rev1", "password": "pw-rev1"})
     q = r.get("/api/queue").get_json()

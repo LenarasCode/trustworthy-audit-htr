@@ -1,7 +1,7 @@
 {% extends "base.html" %}{% block body %}
 {% if session.role in ('clerk','admin') %}
 <h2>Upload a scan</h2>
-<form method="post" action="{{ url_for('upload') }}" enctype="multipart/form-data">
+<form method="post" action="{{ url_for('upload') }}" enctype="multipart/form-data"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 <input type="file" name="file" accept=".jpg,.jpeg,.png,.tif,.tiff" required>
 <input name="fragment_id" placeholder="fragment id (optional)">
 <button class="btn">Upload and process</button></form>{% endif %}

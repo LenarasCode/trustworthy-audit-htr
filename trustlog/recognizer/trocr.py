@@ -11,14 +11,15 @@ from .base import LineResult
 class TrOCRRecognizer:
     def __init__(self, model_name: str = "kazars24/trocr-base-handwritten-ru", batch_size: int = 8,
                  max_new_tokens: int = 64, device: str | None = None, quantize: bool = False,
-                 threads: int | None = None):
+                 threads: int | None = None, revision: str | None = None):
         import torch
         from transformers import TrOCRProcessor, VisionEncoderDecoderModel
         self.torch = torch
         if threads:
             torch.set_num_threads(threads)
-        self.processor = TrOCRProcessor.from_pretrained(model_name)
-        self.model = VisionEncoderDecoderModel.from_pretrained(model_name)
+        # S-04: a pinned revision means a changed or tampered upload cannot silently change the model
+        self.processor = TrOCRProcessor.from_pretrained(model_name, revision=revision)
+        self.model = VisionEncoderDecoderModel.from_pretrained(model_name, revision=revision)
         # Defect D-01 (seen in the PoC-1 Colab log): the checkpoint's generation_config sets max_length=64, so
         # passing max_new_tokens printed a conflict warning on every batch. Clear max_length; max_new_tokens rules.
         self.model.generation_config.max_length = None
@@ -32,6 +33,7 @@ class TrOCRRecognizer:
         self.batch_size = batch_size
         self.max_new_tokens = max_new_tokens
         self.version = f"trocr:{model_name}" + (":int8" if quantize else "")
+        self.revision = revision
 
     def recognize(self, lines: list[Image.Image], context: dict | None = None) -> list[LineResult]:
         out: list[LineResult] = []

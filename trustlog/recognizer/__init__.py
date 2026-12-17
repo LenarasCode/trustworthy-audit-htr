@@ -5,7 +5,7 @@ from .base import LineResult, Recognizer
 def make_recognizer(name: str, cfg=None, **kw) -> Recognizer:
     """cfg (trustlog.config.Config) supplies TrOCR options; keyword arguments override it."""
     if name == "trocr" and cfg is not None:
-        kw = {"model_name": cfg.trocr_model, "quantize": cfg.trocr_quantize,
+        kw = {"model_name": cfg.trocr_model, "revision": cfg.trocr_revision, "quantize": cfg.trocr_quantize,
               "max_new_tokens": cfg.trocr_max_new_tokens, **kw}
     if name == "stub":
         from .stub import StubRecognizer

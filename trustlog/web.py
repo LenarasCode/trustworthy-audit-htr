@@ -4,6 +4,9 @@ Access control is deny-by-default (NFR-04, AD-05): every route must be wrapped i
 in PUBLIC_ENDPOINTS; tests/test_web.py fails if a route has neither.
 """
 import functools
+import hmac
+import logging
+import secrets
 from pathlib import Path
 
 from flask import (Flask, abort, flash, jsonify, redirect, render_template, request, session, url_for,
@@ -20,7 +23,7 @@ from .recognizer import make_recognizer
 from .rules import RuleEngine
 from .storage import LocalObjectStore
 
-PUBLIC_ENDPOINTS = {"static", "health", "login"}
+PUBLIC_ENDPOINTS = {"static", "health", "login", "api_csrf"}
 try:  # broker connection errors (Celery runner); OSError covers refused connections
     from kombu.exceptions import OperationalError as _KombuOperationalError
     QUEUE_ERRORS: tuple = (_KombuOperationalError, OSError)
@@ -46,11 +49,48 @@ def roles(*allowed):
     return deco
 
 
+CSRF_EXEMPT = {"login"}  # login has no session to abuse yet; every other state-changing endpoint needs the token
+SECURITY_HEADERS = {
+    "X-Content-Type-Options": "nosniff",
+    "X-Frame-Options": "DENY",
+    "Referrer-Policy": "no-referrer",
+    "Content-Security-Policy": "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; "
+                               "frame-ancestors 'none'; form-action 'self'",
+}
+
+
+def _csrf_token() -> str:
+    if "csrf" not in session:
+        session["csrf"] = secrets.token_urlsafe(32)
+    return session["csrf"]
+
+
 def create_app(cfg: Config | None = None, recognizer=None) -> Flask:
     cfg = cfg or Config()
     app = Flask(__name__, template_folder=str(Path(__file__).parent / "templates"))
-    app.config.update(SECRET_KEY=cfg.secret_key, MAX_CONTENT_LENGTH=cfg.max_upload_mb * 1024 * 1024,
-                      SESSION_COOKIE_HTTPONLY=True, SESSION_COOKIE_SAMESITE="Lax")
+    key = cfg.secret_key
+    if not key:  # S-02
+        key = secrets.token_hex(32)
+        logging.getLogger("trustlog").warning(
+            "TRUSTLOG_SECRET_KEY not set: using a random key; sessions end on restart")
+    app.config.update(SECRET_KEY=key, MAX_CONTENT_LENGTH=cfg.max_upload_mb * 1024 * 1024,
+                      SESSION_COOKIE_HTTPONLY=True, SESSION_COOKIE_SAMESITE="Lax",
+                      SESSION_COOKIE_SECURE=cfg.cookie_secure)
+    app.jinja_env.globals["csrf_token"] = _csrf_token
+
+    @app.before_request
+    def _check_csrf():  # S-01
+        if request.method in ("POST", "PUT", "PATCH", "DELETE") and request.endpoint not in CSRF_EXEMPT:
+            sent = request.headers.get("X-CSRF-Token") or request.form.get("csrf_token") or ""
+            expected = session.get("csrf", "")
+            if not expected or not hmac.compare_digest(sent, expected):
+                abort(403, "missing or invalid CSRF token")
+
+    @app.after_request
+    def _security_headers(resp):  # S-03
+        for k, v in SECURITY_HEADERS.items():
+            resp.headers.setdefault(k, v)
+        return resp
     sf = make_session_factory(cfg.database_url)
     store = LocalObjectStore(cfg.storage_dir)
     engine = RuleEngine(cfg.rules_file)
@@ -62,6 +102,10 @@ def create_app(cfg: Config | None = None, recognizer=None) -> Flask:
     else:
         runner = InlineJobRunner(sf, store, rec, engine, cfg.confidence_threshold, calibrator)
     app.extensions["trustlog"] = {"sf": sf, "store": store, "runner": runner, "cfg": cfg}
+
+    @app.get("/api/csrf")
+    def api_csrf():
+        return {"csrf_token": _csrf_token()}
 
     @app.get("/health")
     def health():

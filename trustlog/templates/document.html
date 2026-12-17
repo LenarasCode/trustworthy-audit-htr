@@ -15,7 +15,7 @@
 <div>#{{ l.line_no }} &laquo;{{ l.text }}&raquo; (conf {{ '%.2f'|format(l.confidence) }})</div>{% else %}<em>page-level</em>{% endif %}</td>
 <td>{{ f.message }}<br><small>Evidence: &laquo;{{ f.evidence }}&raquo;<br>Source: {{ f.regulation_ref }}</small></td>
 <td>{{ f.status }}{% if can_decide and f.status == 'open' %}
-<form method="post" action="{{ url_for('decide', flag_id=f.id) }}">
+<form method="post" action="{{ url_for('decide', flag_id=f.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 <input name="comment" placeholder="comment"><br>
 <button class="btn" name="verdict" value="accepted">Accept</button>
 <button class="btn" name="verdict" value="rejected">Reject</button></form>{% endif %}</td></tr>
