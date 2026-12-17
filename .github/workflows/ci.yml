@@ -13,7 +13,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - run: pip install "ruff==0.15.*"
+      - run: pip install "ruff==0.16.*"
       - run: ruff check . --output-format github
   test:
     name: tests (${{ matrix.db }})
@@ -74,3 +74,31 @@ jobs:
         run: |
           python -m trustlog process dataset/images/crop12.jpg
           python -m trustlog verify-audit
+  docker:
+    name: docker image and compose stack
+    runs-on: ubuntu-latest
+    needs: test
+    steps:
+      - uses: actions/checkout@v4
+      - name: Create CI secrets file
+        run: |
+          printf 'POSTGRES_PASSWORD=%s\nREDIS_PASSWORD=%s\nTRUSTLOG_SECRET_KEY=%s\n' \
+            "$(openssl rand -hex 16)" "$(openssl rand -hex 16)" "$(openssl rand -hex 32)" > .env
+      - run: docker compose config --quiet
+      - run: docker compose build
+      - run: docker compose up -d --wait
+      - name: Create users, upload a fragment through the API, wait for the worker
+        run: |
+          docker compose exec -T web python -m trustlog add-user clerk1 clerk ci-pass
+          curl -sf -c jar -d "username=clerk1&password=ci-pass" http://127.0.0.1:8000/login -o /dev/null -w "%{http_code}\n"
+          curl -sf -b jar -F file=@dataset/images/crop12.jpg -F fragment_id=crop12 http://127.0.0.1:8000/api/documents | tee upload.json
+          for i in $(seq 1 30); do
+            s=$(curl -sf -b jar http://127.0.0.1:8000/api/documents/1 | python3 -c "import json,sys;print(json.load(sys.stdin)['status'])")
+            echo "status=$s"; [ "$s" = done ] && break; sleep 2
+          done
+          test "$s" = done
+          docker compose exec -T web python -m trustlog verify-audit
+      - if: always()
+        run: docker compose logs --no-color | tail -100
+      - if: always()
+        run: docker compose down -v

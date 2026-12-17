@@ -1,16 +1,58 @@
-# Local stack for development and the pilot (NFR-08). PostgreSQL is the target database (PB-13).
+# Full local stack (NFR-08, PB-18): PostgreSQL, Redis, web panel, worker.
+# Secrets come from a .env file next to this file (see .env.example); nothing is published except the web port
+# on localhost. In the pilot, Nginx with TLS sits in front of `web` (Assignment 2, Figure 5).
 services:
   postgres:
     image: postgres:16
     environment:
       POSTGRES_USER: trustlog
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change-me}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
       POSTGRES_DB: trustlog
-    ports: ["127.0.0.1:5432:5432"]
     volumes: [pgdata:/var/lib/postgresql/data]
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U trustlog"]
       interval: 5s
       retries: 10
+  redis:
+    image: redis:7
+    command: ["redis-server", "--requirepass", "${REDIS_PASSWORD:?set REDIS_PASSWORD in .env}", "--appendonly", "yes"]
+    volumes: [redisdata:/data]
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli -a \"$$REDIS_PASSWORD\" ping | grep PONG"]
+      interval: 5s
+      retries: 10
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD}
+  web:
+    build: .
+    image: trustlog:local
+    environment: &appenv
+      TRUSTLOG_DATABASE_URL: postgresql+psycopg://trustlog:${POSTGRES_PASSWORD}@postgres:5432/trustlog
+      TRUSTLOG_BROKER_URL: redis://:${REDIS_PASSWORD}@redis:6379/0
+      TRUSTLOG_JOB_RUNNER: celery
+      TRUSTLOG_RECOGNIZER: ${TRUSTLOG_RECOGNIZER:-oracle}
+      TRUSTLOG_SECRET_KEY: ${TRUSTLOG_SECRET_KEY:?set TRUSTLOG_SECRET_KEY in .env}
+      TRUSTLOG_STORAGE_DIR: /data/objects
+    volumes: [objects:/data]
+    ports: ["127.0.0.1:8000:8000"]
+    depends_on:
+      postgres: {condition: service_healthy}
+      redis: {condition: service_healthy}
+  worker:
+    image: trustlog:local
+    command: ["python", "-m", "trustlog", "worker"]
+    environment: *appenv
+    # the image's HTTP healthcheck is for the web process; the worker answers a Celery ping instead
+    healthcheck:
+      test: ["CMD", "python", "-c", "import sys; from trustlog.config import Config; from trustlog.jobs import configure; sys.exit(0 if configure(Config()).control.ping(timeout=5) else 1)"]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+    volumes: [objects:/data]
+    depends_on:
+      postgres: {condition: service_healthy}
+      redis: {condition: service_healthy}
 volumes:
   pgdata:
+  redisdata:
+  objects:

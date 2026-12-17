@@ -10,3 +10,4 @@ risk_flags_demo.json
 synthetic_preview/
 var/
 venv/
+.env
