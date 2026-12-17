@@ -10,17 +10,28 @@ from .base import LineResult
 
 class TrOCRRecognizer:
     def __init__(self, model_name: str = "kazars24/trocr-base-handwritten-ru", batch_size: int = 8,
-                 max_new_tokens: int = 64, device: str | None = None):
+                 max_new_tokens: int = 64, device: str | None = None, quantize: bool = False,
+                 threads: int | None = None):
         import torch
         from transformers import TrOCRProcessor, VisionEncoderDecoderModel
         self.torch = torch
+        if threads:
+            torch.set_num_threads(threads)
         self.processor = TrOCRProcessor.from_pretrained(model_name)
         self.model = VisionEncoderDecoderModel.from_pretrained(model_name)
+        # Defect D-01 (seen in the PoC-1 Colab log): the checkpoint's generation_config sets max_length=64, so
+        # passing max_new_tokens printed a conflict warning on every batch. Clear max_length; max_new_tokens rules.
+        self.model.generation_config.max_length = None
         self.device = device or ("cuda" if torch.cuda.is_available() else "cpu")
         self.model.to(self.device).eval()
+        if quantize:
+            if self.device != "cpu":
+                raise ValueError("int8 dynamic quantization is for CPU inference")
+            # PB-21: int8 weights for Linear layers (encoder and decoder); activations stay float
+            self.model = torch.ao.quantization.quantize_dynamic(self.model, {torch.nn.Linear}, dtype=torch.qint8)
         self.batch_size = batch_size
         self.max_new_tokens = max_new_tokens
-        self.version = f"trocr:{model_name}"
+        self.version = f"trocr:{model_name}" + (":int8" if quantize else "")
 
     def recognize(self, lines: list[Image.Image], context: dict | None = None) -> list[LineResult]:
         out: list[LineResult] = []
@@ -42,6 +53,7 @@ class TrOCRRecognizer:
         pad_id = self.processor.tokenizer.pad_token_id
         eos_id = self.model.generation_config.eos_token_id
         results = []
+        self.last_token_counts = []
         for b in range(len(images)):
             mask = []
             for t in chosen[b].tolist():
@@ -51,6 +63,7 @@ class TrOCRRecognizer:
                 if t == eos_id:
                     break
             n = max(1, len(mask))
+            self.last_token_counts.append(len(mask))
             mean_lp = float(tok_lp[b, :n].mean())
             results.append(LineResult(texts[b].strip(), float(torch.exp(torch.tensor(mean_lp)))))
         return results

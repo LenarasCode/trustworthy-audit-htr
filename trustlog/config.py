@@ -21,6 +21,8 @@ class Config:
     recognizer: str = field(default_factory=lambda: os.environ.get("TRUSTLOG_RECOGNIZER", "oracle"))
     trocr_model: str = field(default_factory=lambda: os.environ.get(
         "TRUSTLOG_TROCR_MODEL", "kazars24/trocr-base-handwritten-ru"))
+    trocr_quantize: bool = field(default_factory=lambda: os.environ.get("TRUSTLOG_TROCR_INT8", "0") == "1")
+    trocr_max_new_tokens: int = field(default_factory=lambda: int(os.environ.get("TRUSTLOG_TROCR_MAX_NEW_TOKENS", "40")))
     rules_file: Path = field(default_factory=lambda: Path(os.environ.get(
         "TRUSTLOG_RULES_FILE", str(Path(__file__).parent / "rules" / "rules.yaml"))))
     calibration_file: Path = field(default_factory=lambda: Path(os.environ.get(

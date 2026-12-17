@@ -49,7 +49,7 @@ def create_app(cfg: Config | None = None, recognizer=None) -> Flask:
     sf = make_session_factory(cfg.database_url)
     store = LocalObjectStore(cfg.storage_dir)
     engine = RuleEngine(cfg.rules_file)
-    rec = recognizer or make_recognizer(cfg.recognizer)
+    rec = recognizer or make_recognizer(cfg.recognizer, cfg)
     calibrator = Calibrator.load(cfg.calibration_file, rec.version)
     runner = InlineJobRunner(sf, store, rec, engine, cfg.confidence_threshold, calibrator)
     app.extensions["trustlog"] = {"sf": sf, "store": store, "runner": runner, "cfg": cfg}
