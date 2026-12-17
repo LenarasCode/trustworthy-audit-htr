@@ -5,10 +5,12 @@ in PUBLIC_ENDPOINTS; tests/test_web.py fails if a route has neither.
 """
 import functools
 import hmac
+import io
 import logging
 import secrets
 from pathlib import Path
 
+from PIL import Image
 from flask import (Flask, abort, flash, jsonify, redirect, render_template, request, session, url_for,
                    Response)
 from sqlalchemy import select
@@ -152,6 +154,17 @@ def create_app(cfg: Config | None = None, recognizer=None) -> Flask:
             open_counts = {d.id: sum(1 for p in d.pages for f in p.flags if f.status == "open") for d in docs}
             return render_template("documents.html", docs=docs, open_counts=open_counts)
 
+    def _check_image(data: bytes) -> None:
+        if not data:
+            abort(400, "the file is empty")
+        try:
+            with Image.open(io.BytesIO(data)) as im:
+                im.verify()
+        except Image.DecompressionBombError:
+            abort(413, "image too large")
+        except Exception:  # noqa: BLE001 - any decoder error means "not an image"
+            abort(400, "the file is not a readable image")
+
     def _upload():
         f = request.files.get("file")
         if not f or not f.filename:
@@ -159,6 +172,7 @@ def create_app(cfg: Config | None = None, recognizer=None) -> Flask:
         if Path(f.filename).suffix.lower() not in cfg.allowed_extensions:
             abort(415, f"allowed types: {', '.join(cfg.allowed_extensions)}")
         data = f.read()
+        _check_image(data)  # D-06: reject empty or undecodable files before anything is stored or queued
         with sf() as s, s.begin():
             doc = Document(filename=Path(f.filename).name, sha256=store.put(data), uploaded_by=session["user"])
             s.add(doc)
