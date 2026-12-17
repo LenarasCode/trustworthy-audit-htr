@@ -22,12 +22,14 @@ def _f(x: str) -> float:
 @register
 class MissingRockType:
     """R-01: a page of a geological log should name the rock type of the interval."""
-    id, version, severity, regulation_ref = "R-01", "1", "medium", PENDING
+    id, version, severity, regulation_ref = "R-01", "2", "medium", PENDING
 
     def check(self, lines: list[RuleLine], params: dict) -> list[Finding]:
         text = " ".join(ln.text for ln in lines)
-        if any(_lemma(w)[0] in _ROCK_LEMMAS for w in _WORD_RE.findall(text)):
-            return []
+        extra = tuple(t.lower() for t in params.get("extra_rock_types", []))  # D-03: stems, e.g. "долерит"
+        for w in _WORD_RE.findall(text):
+            if _lemma(w)[0] in _ROCK_LEMMAS or (extra and w.lower().startswith(extra)):
+                return []
         return [Finding(self.id, self.version, self.severity, "No rock-type term found on this page.",
                         text[:120] or "(no confident text)", self.regulation_ref, None)]
 
@@ -69,16 +71,33 @@ class InvertedDepthInterval:
 @register
 class UnresolvedTerm:
     """R-04: a word that is neither a known Russian word nor close to a geological term."""
-    id, version, severity, regulation_ref = "R-04", "1", "low", "terminology: src/geo_dictionary.py"
+    id, version, severity, regulation_ref = "R-04", "2", "low", "terminology: src/geo_dictionary.py"
 
     def check(self, lines, params):
+        min_len = params.get("min_word_len", 4)
+        stems = tuple(t.lower() for t in params.get("extra_stems", []))
+
+        def unresolved(text):
+            return [c for c in correct_text(text, min_word_len=min_len).corrections if not c.applied]
+
+        def ok(word):
+            return (stems and word.lower().startswith(stems)) or not unresolved(word)
+
+        # D-04: a word split over a hyphenless line break is checked as one word
+        joined_ok = set()  # (line_no, word) halves that form a resolved word with their neighbour
+        for a, b in zip(lines, lines[1:], strict=False):
+            wa, wb = _WORD_RE.findall(a.text), _WORD_RE.findall(b.text)
+            if wa and wb and not a.text.rstrip().endswith((".", ",", ";", ":", ")")) and wb[0][0].islower():
+                if ok(wa[-1] + wb[0]):
+                    joined_ok |= {(a.line_no, wa[-1]), (b.line_no, wb[0])}
         out = []
         for ln in lines:
-            for c in correct_text(ln.text, min_word_len=params.get("min_word_len", 4)).corrections:
-                if not c.applied:
-                    out.append(Finding(self.id, self.version, self.severity,
-                                       f"Unclear word '{c.original}' (closest term '{c.corrected}').",
-                                       c.original, self.regulation_ref, ln.line_no))
+            for c in unresolved(ln.text):
+                if (ln.line_no, c.original) in joined_ok or (stems and c.original.lower().startswith(stems)):
+                    continue
+                out.append(Finding(self.id, self.version, self.severity,
+                                   f"Unclear word '{c.original}' (closest term '{c.corrected}').",
+                                   c.original, self.regulation_ref, ln.line_no))
         return out
 
 
@@ -89,7 +108,7 @@ SIZE_RANGE_RE = re.compile(r"от\s*(\d+(?:[.,]\d+)?)\s*(мм|см)?\s*до\s*(\
                            r"(?:\s*[-–]\s*\d+(?:[.,]\d+)?)?\s*(мм|см)", re.I)
 PCT_RANGE_RE = re.compile(r"(\d{1,3})\s*[-–]\s*(\d{1,3})\s*%")
 SIZE_NO_UNIT_RE = re.compile(r"размер\w*\s+(?:от\s+|до\s+)?(\d+(?:[.,]\d+)?(?:\s*[-–]\s*\d+(?:[.,]\d+)?)?)"
-                             r"(?!\s*(?:мм|см|м\b|[-–]|\d))", re.I)
+                             r"(?!\s*(?:мм|см|м\b|[-–]|\d|до\b))", re.I)  # D-02: 'от 3-5 до 15-20мм'
 ANGLE_RE = re.compile(r"(\d{1,3})\s*(?:[-–]\s*(\d{1,3}))?\s*°")
 _MM = {"мм": 1.0, "см": 10.0}
 
@@ -133,7 +152,7 @@ class InvertedPercentRange:
 @register
 class SizeWithoutUnit:
     """R-07: a size ('размером до 10') must carry a unit (мм, см, м)."""
-    id, version, severity, regulation_ref = "R-07", "1", "low", PENDING
+    id, version, severity, regulation_ref = "R-07", "2", "low", PENDING
 
     def check(self, lines, params):
         out = []

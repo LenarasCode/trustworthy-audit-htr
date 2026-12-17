@@ -55,3 +55,28 @@ def test_R10_angles():
     assert r.check(L("под углом 90°"), {}) == []                       # boundary
     assert ids(r.check(L("под углами 80-70°"), {})) == [("R-10", 0)]
     assert ids(r.check(L("под углом 120°"), {})) == [("R-10", 0)]
+
+
+# ---- regression tests for defects found by the rule run on reference text (Assignment 4)
+
+def test_D02_size_range_with_unit_after_second_number_is_not_flagged():
+    from trustlog.rules.core import SizeWithoutUnit
+    assert SizeWithoutUnit().check(L("10-15% размером от 3-5 до 15-20мм,"), {}) == []
+    assert ids(SizeWithoutUnit().check(L("обломки размером до 10 угловатой формы"), {})) == [("R-07", 0)]
+
+
+def test_D03_extra_rock_types_are_recognised():
+    from trustlog.rules.core import MissingRockType
+    params = {"extra_rock_types": ["долерит", "трахибазальт", "метасоматит"]}
+    assert MissingRockType().check(L("Долериты буровато-серые с мелко"), params) == []
+    assert MissingRockType().check(L("Трахибазальты красно-бурые"), params) == []
+    assert ids(MissingRockType().check(L("Порода хлоритизирована"), params)) == [("R-01", None)]
+
+
+def test_D04_word_split_over_line_break_is_not_flagged():
+    from trustlog.rules.core import UnresolvedTerm
+    lines = L("Андезибазальты средне-мелковкрап", "ленные, порфировые. Порода")
+    params = {"min_word_len": 4, "extra_stems": ["мелковкраплен", "средне-мелковкраплен"]}
+    assert UnresolvedTerm().check(lines, params) == []
+    # a real garbage token is still flagged
+    assert ids(UnresolvedTerm().check(L("Порода щкщзшлывп хлоритом"), params)) == [("R-04", 0)]
