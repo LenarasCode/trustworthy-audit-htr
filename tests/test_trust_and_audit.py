@@ -38,7 +38,9 @@ def test_AT10_audit_chain_detects_tampering(db_url):
         assert audit.verify_chain(s) == (True, None)
     with sf() as s, s.begin():  # simulate an edit by someone with database rights
         cast = "CAST(:p AS JSON)" if s.bind.dialect.name == "postgresql" else ":p"
-        s.execute(text(f"UPDATE audit_log SET payload = {cast} WHERE id = 3"), {"p": '{"flag_id": 2, "verdict": "rejected"}'})
+        # the f-string only picks one of two constant SQL fragments; the value is a bound parameter
+        sql = text(f"UPDATE audit_log SET payload = {cast} WHERE id = 3")  # noqa: S608
+        s.execute(sql, {"p": '{"flag_id": 2, "verdict": "rejected"}'})
     with sf() as s:
         assert audit.verify_chain(s) == (False, 3)
 

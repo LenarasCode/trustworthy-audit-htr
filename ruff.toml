@@ -1,0 +1,10 @@
+line-length = 120
+target-version = "py311"
+extend-exclude = ["practice_app", "notebooks", "src", "htr_baseline", "demo"]  # prior work, unchanged
+[lint]
+select = ["E", "F", "W", "B", "S"]   # pycodestyle, pyflakes, bugbear, bandit-style security rules
+ignore = ["E701", "E702"]
+[lint.per-file-ignores]
+"tests/*" = ["S101", "S105", "S106"]  # asserts and test passwords are fine in tests
+# PoC scripts stay identical to the versions that produced the committed results (review F-5 decision)
+"poc/*" = ["S101", "E501", "B905", "B007"]

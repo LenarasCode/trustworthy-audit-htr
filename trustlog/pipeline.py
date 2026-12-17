@@ -43,7 +43,7 @@ def process_document(session, doc: Document, image_bytes: bytes, store: LocalObj
     page = Page(document=doc, page_no=1, model_version=recognizer.version, rules_version=engine.version)
     session.add(page)
     line_rows = {}
-    for i, (crop, r) in enumerate(zip(crops, results)):
+    for i, (crop, r) in enumerate(zip(crops, results, strict=True)):
         buf = io.BytesIO()
         crop.save(buf, format="PNG")
         row = Line(page=page, line_no=i, crop_key=store.put(buf.getvalue()), text=r.text,

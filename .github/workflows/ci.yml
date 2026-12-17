@@ -5,9 +5,20 @@ on:
     tags: ["v*"]
   pull_request:
 jobs:
+  lint:
+    name: lint (ruff, incl. security rules)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install "ruff==0.15.*"
+      - run: ruff check . --output-format github
   test:
     name: tests (${{ matrix.db }})
     runs-on: ubuntu-latest
+    needs: lint
     strategy:
       fail-fast: false
       matrix:

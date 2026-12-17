@@ -21,6 +21,11 @@ from .rules import RuleEngine
 from .storage import LocalObjectStore
 
 PUBLIC_ENDPOINTS = {"static", "health", "login"}
+try:  # broker connection errors (Celery runner); OSError covers refused connections
+    from kombu.exceptions import OperationalError as _KombuOperationalError
+    QUEUE_ERRORS: tuple = (_KombuOperationalError, OSError)
+except ImportError:  # pragma: no cover
+    QUEUE_ERRORS = (OSError,)
 MAX_FAILED_LOGINS = 5
 VERDICTS = {"accepted", "rejected", "corrected"}
 
@@ -117,7 +122,15 @@ def create_app(cfg: Config | None = None, recognizer=None) -> Flask:
             audit.append(s, session["user"], "document.uploaded", {"document_id": doc.id, "sha256": doc.sha256})
             doc_id, doc_key = doc.id, doc.sha256
         fid = request.form.get("fragment_id") or Path(f.filename).stem
-        return runner.submit(doc_id, doc_key, session["user"], fid)
+        try:
+            return runner.submit(doc_id, doc_key, session["user"], fid)
+        except QUEUE_ERRORS as e:
+            # F-1 (review of PR #57): broker down -> record the failure instead of leaving the document queued
+            with sf() as s, s.begin():
+                doc = s.get(Document, doc_id)
+                doc.status, doc.error = "failed", f"job queue unavailable: {type(e).__name__}"
+                audit.append(s, session["user"], "document.failed", {"document_id": doc_id, "error": doc.error})
+            abort(503, "job queue unavailable; the document is marked failed and can be uploaded again")
 
     @app.post("/documents")
     @roles("clerk", "admin")
@@ -134,8 +147,8 @@ def create_app(cfg: Config | None = None, recognizer=None) -> Flask:
         return {"id": doc.id, "filename": doc.filename, "sha256": doc.sha256, "status": doc.status,
                 "error": doc.error,
                 "pages": [{"page_no": p.page_no, "model_version": p.model_version, "rules_version": p.rules_version,
-                           "lines": [{"id": l.id, "line_no": l.line_no, "text": l.text, "confidence": l.confidence,
-                                      "escalated": l.escalated} for l in p.lines],
+                           "lines": [{"id": ln.id, "line_no": ln.line_no, "text": ln.text, "confidence": ln.confidence,
+                                      "escalated": ln.escalated} for ln in p.lines],
                            "flags": [{"id": f.id, "rule_id": f.rule_id, "rule_version": f.rule_version,
                                       "severity": f.severity, "message": f.message, "evidence": f.evidence,
                                       "regulation_ref": f.regulation_ref, "gating": f.gating, "status": f.status,
@@ -154,7 +167,7 @@ def create_app(cfg: Config | None = None, recognizer=None) -> Flask:
         with sf() as s:
             doc = s.get(Document, doc_id) or abort(404)
             data = _doc_json(s, doc)
-            lines = {l["id"]: l for p in data["pages"] for l in p["lines"]}
+            lines = {ln["id"]: ln for p in data["pages"] for ln in p["lines"]}
             return render_template("document.html", doc=data, lines=lines, can_decide=session["role"] == "reviewer")
 
     @app.get("/lines/<int:line_id>/image")
@@ -187,10 +200,10 @@ def create_app(cfg: Config | None = None, recognizer=None) -> Flask:
         use the lowest confidence on their page; ties by severity (high first)."""
         sev = {"high": 0, "medium": 1, "low": 2}
         rows = s.execute(select(Flag).where(Flag.status == "open")).scalars().all()
-        line_conf = {l.id: l.confidence for l in s.execute(select(Line)).scalars()}
+        line_conf = {ln.id: ln.confidence for ln in s.execute(select(Line)).scalars()}
         out = []
         for f in rows:
-            conf = line_conf.get(f.line_id) if f.line_id else min((l.confidence for l in f.page.lines), default=0.0)
+            conf = line_conf.get(f.line_id) if f.line_id else min((ln.confidence for ln in f.page.lines), default=0.0)
             out.append({"flag_id": f.id, "document_id": f.page.document_id, "rule_id": f.rule_id,
                         "severity": f.severity, "gating": f.gating, "confidence": conf, "message": f.message,
                         "evidence": f.evidence, "line_id": f.line_id})

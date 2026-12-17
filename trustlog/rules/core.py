@@ -25,7 +25,7 @@ class MissingRockType:
     id, version, severity, regulation_ref = "R-01", "1", "medium", PENDING
 
     def check(self, lines: list[RuleLine], params: dict) -> list[Finding]:
-        text = " ".join(l.text for l in lines)
+        text = " ".join(ln.text for ln in lines)
         if any(_lemma(w)[0] in _ROCK_LEMMAS for w in _WORD_RE.findall(text)):
             return []
         return [Finding(self.id, self.version, self.severity, "No rock-type term found on this page.",
@@ -40,12 +40,12 @@ class PercentOutOfRange:
     def check(self, lines, params):
         hi = params.get("max_percent", 100)
         out = []
-        for l in lines:
-            for m in PCT_RE.finditer(l.text):
+        for ln in lines:
+            for m in PCT_RE.finditer(ln.text):
                 if int(m.group(1)) > hi:
                     out.append(Finding(self.id, self.version, self.severity,
                                        f"Percentage {m.group(1)}% is above {hi}%.", m.group(0),
-                                       self.regulation_ref, l.line_no))
+                                       self.regulation_ref, ln.line_no))
         return out
 
 
@@ -56,13 +56,13 @@ class InvertedDepthInterval:
 
     def check(self, lines, params):
         out = []
-        for l in lines:
-            for m in INTERVAL_RE.finditer(l.text):
+        for ln in lines:
+            for m in INTERVAL_RE.finditer(ln.text):
                 a, b = _f(m.group(1)), _f(m.group(2))
                 if a >= b:
                     out.append(Finding(self.id, self.version, self.severity,
                                        f"Depth interval {a}-{b} is empty or inverted.", m.group(0),
-                                       self.regulation_ref, l.line_no))
+                                       self.regulation_ref, ln.line_no))
         return out
 
 
@@ -73,41 +73,43 @@ class UnresolvedTerm:
 
     def check(self, lines, params):
         out = []
-        for l in lines:
-            for c in correct_text(l.text, min_word_len=params.get("min_word_len", 4)).corrections:
+        for ln in lines:
+            for c in correct_text(ln.text, min_word_len=params.get("min_word_len", 4)).corrections:
                 if not c.applied:
                     out.append(Finding(self.id, self.version, self.severity,
                                        f"Unclear word '{c.original}' (closest term '{c.corrected}').",
-                                       c.original, self.regulation_ref, l.line_no))
+                                       c.original, self.regulation_ref, ln.line_no))
         return out
 
 
 # ---- R-05..R-10 (PB-09): data-quality rules of geological core description. Clause references are linked
 # when the regulatory documents are fixed with the supervisor (PB-10); until then regulation_ref is PENDING.
 
-SIZE_RANGE_RE = re.compile(r"от\s*(\d+(?:[.,]\d+)?)\s*(мм|см)?\s*до\s*(\d+(?:[.,]\d+)?)(?:\s*[-–]\s*\d+(?:[.,]\d+)?)?\s*(мм|см)", re.I)
+SIZE_RANGE_RE = re.compile(r"от\s*(\d+(?:[.,]\d+)?)\s*(мм|см)?\s*до\s*(\d+(?:[.,]\d+)?)"
+                           r"(?:\s*[-–]\s*\d+(?:[.,]\d+)?)?\s*(мм|см)", re.I)
 PCT_RANGE_RE = re.compile(r"(\d{1,3})\s*[-–]\s*(\d{1,3})\s*%")
-SIZE_NO_UNIT_RE = re.compile(r"размер\w*\s+(?:от\s+|до\s+)?(\d+(?:[.,]\d+)?(?:\s*[-–]\s*\d+(?:[.,]\d+)?)?)(?!\s*(?:мм|см|м\b|[-–]|\d))", re.I)
+SIZE_NO_UNIT_RE = re.compile(r"размер\w*\s+(?:от\s+|до\s+)?(\d+(?:[.,]\d+)?(?:\s*[-–]\s*\d+(?:[.,]\d+)?)?)"
+                             r"(?!\s*(?:мм|см|м\b|[-–]|\d))", re.I)
 ANGLE_RE = re.compile(r"(\d{1,3})\s*(?:[-–]\s*(\d{1,3}))?\s*°")
 _MM = {"мм": 1.0, "см": 10.0}
 
 
 @register
 class InvertedSizeRange:
-    """R-05: 'от A до B' (sizes) must have A <= B after converting both to mm; the first unit defaults to the second."""
+    """R-05: 'от A до B' (sizes) must have A <= B in mm; the first unit defaults to the second."""
     id, version, severity, regulation_ref = "R-05", "1", "medium", PENDING
 
     def check(self, lines, params):
         out = []
-        for l in lines:
-            for m in SIZE_RANGE_RE.finditer(l.text):
+        for ln in lines:
+            for m in SIZE_RANGE_RE.finditer(ln.text):
                 u2 = m.group(4).lower()
                 u1 = (m.group(2) or u2).lower()
                 a, b = _f(m.group(1)) * _MM[u1], _f(m.group(3)) * _MM[u2]
                 if a > b:
                     out.append(Finding(self.id, self.version, self.severity,
                                        f"Size range starts above its end ({a:g} mm > {b:g} mm).", m.group(0),
-                                       self.regulation_ref, l.line_no))
+                                       self.regulation_ref, ln.line_no))
         return out
 
 
@@ -118,13 +120,13 @@ class InvertedPercentRange:
 
     def check(self, lines, params):
         out = []
-        for l in lines:
-            for m in PCT_RANGE_RE.finditer(l.text):
+        for ln in lines:
+            for m in PCT_RANGE_RE.finditer(ln.text):
                 a, b = int(m.group(1)), int(m.group(2))
                 if a > b or b > 100:
                     out.append(Finding(self.id, self.version, self.severity,
                                        f"Percentage range {a}-{b}% is inverted or above 100%.", m.group(0),
-                                       self.regulation_ref, l.line_no))
+                                       self.regulation_ref, ln.line_no))
         return out
 
 
@@ -135,12 +137,13 @@ class SizeWithoutUnit:
 
     def check(self, lines, params):
         out = []
-        for l in lines:
-            for m in SIZE_NO_UNIT_RE.finditer(l.text):
-                rest = l.text[m.end():]
-                if l is lines[-1] or rest.strip():  # a number at a line end may continue on the next line
+        for ln in lines:
+            for m in SIZE_NO_UNIT_RE.finditer(ln.text):
+                rest = ln.text[m.end():]
+                if ln is lines[-1] or rest.strip():  # a number at a line end may continue on the next line
                     out.append(Finding(self.id, self.version, self.severity,
-                                       f"Size '{m.group(1)}' has no unit.", m.group(0), self.regulation_ref, l.line_no))
+                                       f"Size '{m.group(1)}' has no unit.", m.group(0), self.regulation_ref,
+                                       ln.line_no))
         return out
 
 
@@ -152,7 +155,7 @@ class RepeatedLine:
     def check(self, lines, params):
         out = []
         min_len = params.get("min_len", 10)
-        for prev, cur in zip(lines, lines[1:]):
+        for prev, cur in zip(lines, lines[1:], strict=False):
             if len(cur.text.strip()) >= min_len and cur.text.strip().lower() == prev.text.strip().lower():
                 out.append(Finding(self.id, self.version, self.severity, "Line repeats the previous line.",
                                    cur.text[:80], self.regulation_ref, cur.line_no))
@@ -165,7 +168,7 @@ class UnreadablePage:
     id, version, severity, regulation_ref = "R-09", "1", "high", "BR-03 confidence gating"
 
     def check(self, lines, params):
-        n = sum(1 for l in lines if len(l.text.strip()) >= 3)
+        n = sum(1 for ln in lines if len(ln.text.strip()) >= 3)
         if n < params.get("min_lines", 2):
             return [Finding(self.id, self.version, self.severity,
                             f"Only {n} line(s) of confident text on this page; enter or check the page by hand.",
@@ -180,12 +183,12 @@ class AngleOutOfRange:
 
     def check(self, lines, params):
         out = []
-        for l in lines:
-            for m in ANGLE_RE.finditer(l.text):
+        for ln in lines:
+            for m in ANGLE_RE.finditer(ln.text):
                 a = int(m.group(1))
                 b = int(m.group(2)) if m.group(2) else a
                 if not (0 <= a <= 90 and 0 <= b <= 90 and a <= b):
                     out.append(Finding(self.id, self.version, self.severity,
                                        f"Angle {m.group(0)} is outside 0-90° or inverted.", m.group(0),
-                                       self.regulation_ref, l.line_no))
+                                       self.regulation_ref, ln.line_no))
         return out
