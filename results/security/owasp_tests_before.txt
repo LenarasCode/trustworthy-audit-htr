@@ -1,0 +1,15 @@
+
+    def test_ST10_A08_model_download_is_pinned_to_a_revision(cfg):
+>       assert cfg.trocr_revision and len(cfg.trocr_revision) == 40
+               ^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'Config' object has no attribute 'trocr_revision'
+
+tests/test_security.py:119: AttributeError
+=========================== short test summary info ============================
+FAILED tests/test_security.py::test_ST01_A01_decision_without_csrf_token_is_refused
+FAILED tests/test_security.py::test_ST02_A01_upload_without_csrf_token_is_refused
+FAILED tests/test_security.py::test_ST03_A02_A07_session_key_is_not_the_published_default
+FAILED tests/test_security.py::test_ST05_A03_html_in_filename_and_comment_is_escaped
+FAILED tests/test_security.py::test_ST08_A05_security_headers_present - Asser...
+FAILED tests/test_security.py::test_ST10_A08_model_download_is_pinned_to_a_revision
+6 failed, 4 passed in 4.81s

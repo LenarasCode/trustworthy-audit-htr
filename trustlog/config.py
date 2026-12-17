@@ -21,6 +21,9 @@ class Config:
     recognizer: str = field(default_factory=lambda: os.environ.get("TRUSTLOG_RECOGNIZER", "oracle"))
     trocr_model: str = field(default_factory=lambda: os.environ.get(
         "TRUSTLOG_TROCR_MODEL", "kazars24/trocr-base-handwritten-ru"))
+    # S-04: pinned model revision (commit of kazars24/trocr-base-handwritten-ru used in PoC-1)
+    trocr_revision: str = field(default_factory=lambda: os.environ.get(
+        "TRUSTLOG_TROCR_REVISION", "5342fbb29ec56eb677f553738c2fcc2befd6b0ab"))
     trocr_quantize: bool = field(default_factory=lambda: os.environ.get("TRUSTLOG_TROCR_INT8", "0") == "1")
     trocr_max_new_tokens: int = field(
         default_factory=lambda: int(os.environ.get("TRUSTLOG_TROCR_MAX_NEW_TOKENS", "40")))
@@ -31,6 +34,8 @@ class Config:
     # inline (in the request) | celery (Redis broker, separate worker process)
     job_runner: str = field(default_factory=lambda: os.environ.get("TRUSTLOG_JOB_RUNNER", "inline"))
     broker_url: str = field(default_factory=lambda: os.environ.get("TRUSTLOG_BROKER_URL", "redis://localhost:6379/0"))
-    secret_key: str = field(default_factory=lambda: os.environ.get("TRUSTLOG_SECRET_KEY", "dev-only-change-me"))
+    # S-02: no published default; if unset, create_app() generates a random key and logs a warning
+    secret_key: str | None = field(default_factory=lambda: os.environ.get("TRUSTLOG_SECRET_KEY"))
+    cookie_secure: bool = field(default_factory=lambda: os.environ.get("TRUSTLOG_COOKIE_SECURE", "0") == "1")
     max_upload_mb: int = 20
     allowed_extensions: tuple = (".jpg", ".jpeg", ".png", ".tif", ".tiff")

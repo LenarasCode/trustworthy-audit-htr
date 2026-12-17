@@ -33,8 +33,9 @@ def _app(cfg, monkeypatch, broker):
 def _upload(c):
     from conftest import ROOT
     data = (ROOT / "dataset" / "images" / "crop12.jpg").read_bytes()
+    tok = c.get("/api/csrf").get_json()["csrf_token"]
     return c.post("/api/documents", data={"file": (io.BytesIO(data), "crop12.jpg"), "fragment_id": "crop12"},
-                  content_type="multipart/form-data")
+                  headers={"X-CSRF-Token": tok}, content_type="multipart/form-data")
 
 
 def test_AT25_eager_celery_path_processes_document(cfg, monkeypatch):

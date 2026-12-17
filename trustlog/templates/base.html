@@ -15,7 +15,7 @@ button.btn{background:#5e35b1;color:#fff;border:0;padding:4px 10px;border-radius
 </style></head><body>
 <header><span><strong>TrustLog</strong> {% if session.user %}&middot; <a href="{{ url_for('documents') }}">Documents</a>{% if session.role in ('reviewer','admin') %} &middot; <a href="{{ url_for('queue') }}">Review queue</a>{% endif %}{% endif %}</span>
 {% if session.user %}<span>{{ session.user }} ({{ session.role }})
-<form method="post" action="{{ url_for('logout') }}" style="display:inline"><button>Log out</button></form></span>{% endif %}
+<form method="post" action="{{ url_for('logout') }}" style="display:inline"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button>Log out</button></form></span>{% endif %}
 </header><main>
 {% for m in get_flashed_messages() %}<div class="flash">{{ m }}</div>{% endfor %}
 {% block body %}{% endblock %}</main></body></html>

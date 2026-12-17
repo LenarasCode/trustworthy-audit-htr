@@ -14,7 +14,8 @@ def test_AT23_trocr_options_from_config(cfg, monkeypatch):
     monkeypatch.setattr(trocr_mod, "TrOCRRecognizer", lambda **kw: Fake(**kw))
     cfg.trocr_quantize, cfg.trocr_max_new_tokens = True, 40
     make_recognizer("trocr", cfg)
-    assert seen == {"model_name": cfg.trocr_model, "quantize": True, "max_new_tokens": 40}
+    assert seen == {"model_name": cfg.trocr_model, "revision": cfg.trocr_revision, "quantize": True,
+                    "max_new_tokens": 40}
     make_recognizer("trocr", cfg, max_new_tokens=64)
     assert seen["max_new_tokens"] == 64
 

@@ -20,9 +20,13 @@ def login(client, name):
     return client.post("/login", data={"username": name, "password": "pw-" + name})
 
 
+def token(client):
+    return client.get("/api/csrf").get_json()["csrf_token"]
+
+
 def upload(client, data, name="crop21.jpg", fid="crop21"):
     return client.post("/api/documents", data={"file": (io.BytesIO(data), name), "fragment_id": fid},
-                       content_type="multipart/form-data")
+                       headers={"X-CSRF-Token": token(client)}, content_type="multipart/form-data")
 
 
 def test_AT11_every_route_is_public_or_role_protected(app):
@@ -76,10 +80,12 @@ def test_AT09_AT10_reviewer_decision_is_stored_and_audited(app, fragment_bytes):
     s = upload(c, fragment_bytes).get_json()
     flag = c.get(f"/api/documents/{s['document_id']}").get_json()["pages"][0]["flags"][0]
     # a clerk may not decide (FR-08 / BR-01)
-    assert c.post(f"/flags/{flag['id']}/decision", json={"verdict": "accepted"}).status_code == 403
+    assert c.post(f"/flags/{flag['id']}/decision", json={"verdict": "accepted"},
+                  headers={"X-CSRF-Token": token(c)}).status_code == 403
     c2 = app.test_client()
     login(c2, "rev1")
-    r = c2.post(f"/flags/{flag['id']}/decision", json={"verdict": "rejected", "comment": "OCR error"})
+    r = c2.post(f"/flags/{flag['id']}/decision", json={"verdict": "rejected", "comment": "OCR error"},
+                headers={"X-CSRF-Token": token(c2)})
     assert r.status_code == 200 and r.get_json()["status"] == "rejected"
     c3 = app.test_client()
     login(c3, "adm1")
